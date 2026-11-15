@@ -228,7 +228,7 @@ search.addEventListener("submit", (event) => {
   $("#directory").scrollIntoView();
 });
 filters.addEventListener("change", loadSuppliers);
-$("#reset").addEventListener("click", () => { filters.reset(); search.reset(); loadSuppliers(); });
+$("#clear-filters").addEventListener("click", () => { filters.reset(); $("#query").value = ""; loadSuppliers(); });
 
 api("options").then((result) => {
   options = result;
