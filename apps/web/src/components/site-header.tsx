@@ -1,0 +1,11 @@
+import { Link, NavLink, useLocation } from 'react-router';
+import { ArrowUpRight, Menu, X, Globe2 } from 'lucide-react';
+import { useI18n } from '@/lib/i18n';
+import { useAuth } from '@/hooks/use-auth';
+import { useDisclosure } from '@/hooks/use-disclosure';
+export function SiteHeader() {
+ const {t,href,lang}=useI18n(); const {pathname,search}=useLocation(); const auth=useAuth(); const menu=useDisclosure({lockScroll:true});
+ const switchPath=lang==='ar' ? pathname.replace(/^\/ar/,'') || '/' : `/ar${pathname==='/'?'':pathname}`;
+ const links=[{path:'/suppliers',key:'suppliers'},{path:'/#industries',key:'categories'},{path:'/#how-it-works',key:'how'},{path:'/plans',key:'plans'}] as const;
+ return <header className="site-header"><div className="header-rail"><Link className="brand" to={href()}>supplya<span>.</span></Link><nav className="desktop-nav" aria-label={t('explore')}>{links.map(l=><NavLink key={l.key} to={href(l.path)}>{t(l.key)}</NavLink>)}</nav><div className="header-actions"><Link className="language" to={switchPath+search}><Globe2 size={16}/>{t('language')}</Link>{auth.isLoading?<span className="auth-skeleton"/>:auth.isAuthed?<Link className="login-link" to={href(auth.user?.role==='admin'?'/admin':auth.user?.role==='supplier'?'/supplier-dashboard':'/dashboard')}>{t('dashboard')}</Link>:<Link className="login-link" to={href('/login')}>{t('login')}</Link>}{!auth.isLoading&&auth.isAuthed?<Link className="btn btn-navy join-header" to={href('/subscriptions')}>{t('billing')}<ArrowUpRight size={16}/></Link>:<Link className="btn btn-navy join-header" to={href('/register')+'?role=supplier'}>{t('join')}<ArrowUpRight size={16}/></Link>}<button className="mobile-toggle" {...menu.triggerProps} aria-label={t('explore')}>{menu.isOpen?<X/>:<Menu/>}</button></div></div>{menu.isOpen&&<nav className="mobile-nav" {...menu.panelProps}>{links.map(l=><Link key={l.key} onClick={menu.close} to={href(l.path)}>{t(l.key)}</Link>)}<Link onClick={menu.close} to={href(auth.user?.role==='admin'?'/admin':auth.user?.role==='supplier'?'/supplier-dashboard':'/dashboard')}>{t('dashboard')}</Link><Link onClick={menu.close} to={href('/subscriptions')}>{t('billing')}</Link><Link onClick={menu.close} to={href('/register')+'?role=supplier'}>{t('join')}</Link><Link onClick={menu.close} to={href('/login')}>{t('login')}</Link></nav>}</header>;
+}

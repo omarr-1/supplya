@@ -1,0 +1,5 @@
+import { Link } from 'react-router';
+import { ArrowUpRight, Box, Shirt, Cog, Utensils, Layers3, Armchair, Zap, Wrench } from 'lucide-react';
+import { useI18n } from '@/lib/i18n';
+const industries=[{key:'packaging',icon:Box},{key:'textiles',icon:Shirt},{key:'metal',icon:Cog},{key:'food',icon:Utensils},{key:'plastics',icon:Layers3},{key:'furniture',icon:Armchair},{key:'electrical',icon:Zap},{key:'services',icon:Wrench}] as const;
+export function Industries(){const {t,href}=useI18n();return <section className="rail industries-section" id="industries"><div className="section-heading"><div><div className="section-kicker">{t('browse')}</div><h2>{t('browseSub')}</h2></div><Link className="text-link" to={href('/suppliers')}>{t('viewAll')}<ArrowUpRight size={18}/></Link></div><div className="industry-grid">{industries.map(({key,icon:Icon},i)=><Link key={key} className="industry-tile" to={href('/suppliers')+'?industry='+key}><span className="industry-number">0{i+1}</span><Icon size={29} strokeWidth={1.4}/><span>{t(key)}</span><ArrowUpRight className="industry-arrow" size={16}/></Link>)}</div></section>}

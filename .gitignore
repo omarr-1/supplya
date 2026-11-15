@@ -1,4 +1,10 @@
-data/
-__pycache__/
+node_modules/
+dist/
+.react-router/
 .env
-*.sqlite3
+.env.*
+!.env.example
+pb_data/
+pb_snapshots/
+pocketbase
+*.log

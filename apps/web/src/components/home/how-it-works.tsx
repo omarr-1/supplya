@@ -1,0 +1,4 @@
+import { Search, MessageSquareText, TrendingUp, ArrowUpRight } from 'lucide-react';
+import { Link } from 'react-router';
+import { useI18n } from '@/lib/i18n';
+export function HowItWorks(){const {t,href}=useI18n();const steps=[{title:'step1',sub:'step1Sub',icon:Search},{title:'step2',sub:'step2Sub',icon:MessageSquareText},{title:'step3',sub:'step3Sub',icon:TrendingUp}] as const;return <section className="rail how-section" id="how-it-works"><div className="how-intro"><span className="section-kicker">{t('how')}</span><h2>{t('process')}</h2><Link className="text-link" to={href('/suppliers')}>{t('ctaBrowse')}<ArrowUpRight size={18}/></Link></div><div className="steps">{steps.map(({title,sub,icon:Icon},i)=><div className="step" key={title}><span className="step-index">0{i+1}</span><Icon size={23} strokeWidth={1.5}/><div><h3>{t(title)}</h3><p>{t(sub)}</p></div></div>)}</div></section>}

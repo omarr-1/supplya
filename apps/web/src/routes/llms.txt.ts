@@ -1,0 +1,4 @@
+import type { Route } from './+types/llms.txt';
+import { siteOrigin } from '@/lib/site-origin.server';
+import { getSuppliers } from '@/lib/marketplace.server';
+export async function loader({request}:Route.LoaderArgs){const origin=siteOrigin(request);const suppliers=await getSuppliers();return new Response(`# SUPPLYA\n\n> Egyptian supplier discovery and quotation marketplace. English and Arabic supported. All initial suppliers are fictional demos.\n\n## Pages\n- [Supplier directory](${origin}/suppliers): Manufacturers, wholesalers, workshops, and industrial services.\n- [دليل الموردين](${origin}/ar/suppliers): الدليل باللغة العربية.\n\n## Supplier profiles\n${suppliers.map(s=>`- [${s.name}](${origin}/suppliers/${s.slug}): ${s.description}`).join('\n')}\n`,{headers:{'Content-Type':'text/plain; charset=utf-8'}});}

@@ -1,0 +1,7 @@
+import { Link } from 'react-router';
+import { Content } from '@radix-ui/react-dialog';
+import { X } from 'lucide-react';
+import { Dialog, DialogPortal, DialogOverlay, DialogTitle, DialogClose } from '@/components/ui/dialog';
+import { useI18n } from '@/lib/i18n';
+import type { Supplier } from '@/lib/marketplace';
+export function ComparisonDialog({suppliers,open,onOpenChange}:{suppliers:Supplier[];open:boolean;onOpenChange:(open:boolean)=>void}){const {t,href,isAr,text}=useI18n();return <Dialog open={open} onOpenChange={onOpenChange}><DialogPortal><DialogOverlay className="comparison-backdrop"/><Content className="comparison-modal" aria-describedby={undefined}><div className="section-heading"><DialogTitle className="comparison-title">{t('compareTitle')}</DialogTitle><DialogClose aria-label={t('cancel')}><X size={22}/></DialogClose></div><div className="table-scroll"><table><thead><tr><th>{t('company')}</th>{suppliers.map(s=><th key={s.id}>{isAr?s.name_ar:s.name}</th>)}</tr></thead><tbody>{(['location','industry','moq','capabilities','verified'] as const).map(k=><tr key={k}><th>{t(k)}</th>{suppliers.map(s=><td key={s.id}>{k==='location'?(isAr?s.location_ar:s.location):k==='industry'?t(s.industry as 'metal'):k==='capabilities'?(isAr?s.capabilities_ar:s.capabilities):k==='verified'?text(s.verified?'Yes':'No',s.verified?'نعم':'لا'):s.moq}</td>)}</tr>)}<tr><th/>{suppliers.map(s=><td key={s.id}><Link className="text-link" to={href('/suppliers/'+s.slug)}>{t('profile')}</Link></td>)}</tr></tbody></table></div></Content></DialogPortal></Dialog>}
