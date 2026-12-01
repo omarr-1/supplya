@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+.env
+.env.local
+*.db
+*.db-journal
+/uploads/*
+!/uploads/.gitkeep
+next-env.d.ts
+*.tsbuildinfo
+prisma/schema.mysql.prisma
+.hostinger/*.local.*
+.claude/

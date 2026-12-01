@@ -1,0 +1,336 @@
+// Supplya data model.
+// Enum-like fields are stored as strings (validated in src/lib/constants.ts) so the
+// schema runs unchanged on SQLite (dev) and PostgreSQL (production).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  phone        String?
+  company      String?
+  role         String   @default("BUYER") // BUYER | SUPPLIER | ADMIN
+  status       String   @default("ACTIVE") // ACTIVE | SUSPENDED
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  lastLoginAt  DateTime?
+
+  supplier         Supplier?
+  favorites        Favorite[]
+  rfqs             Rfq[]
+  inquiries        Inquiry[]        @relation("BuyerInquiries")
+  inquiryMessages  InquiryMessage[]
+  auditLogs        AuditLog[]
+
+  @@index([role, status])
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String?
+  icon        String   @default("factory")
+  sortOrder   Int      @default(0)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  suppliers Supplier[]
+  listings  Listing[]
+  rfqs      Rfq[]
+}
+
+model Supplier {
+  id              String    @id @default(cuid())
+  slug            String    @unique
+  ownerId         String    @unique
+  owner           User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name            String
+  tagline         String?
+  description     String    @default("")
+  logoUrl         String?
+  coverUrl        String?
+  industryId      String
+  industry        Category  @relation(fields: [industryId], references: [id])
+  supplierType    String    @default("MANUFACTURER")
+  governorate     String
+  city            String?
+  address         String?
+  yearEstablished Int?
+  employees       String? // range, e.g. "51-200"
+  capabilities    String    @default("") // newline separated
+  productsSummary String    @default("") // newline separated main products/services
+  certifications  String    @default("") // comma separated
+  exportMarkets   String    @default("")
+  moq             Int?
+  moqUnit         String?
+  phone           String?
+  email           String?
+  website         String?
+  whatsapp        String?
+  status          String    @default("PENDING") // PENDING | APPROVED | REJECTED | SUSPENDED
+  statusNote      String?
+  verified        Boolean   @default(false)
+  verifiedAt      DateTime?
+  featured        Boolean   @default(false)
+  featuredUntil   DateTime?
+  profileViews    Int       @default(0)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  listings       Listing[]
+  images         SupplierImage[]
+  favorites      Favorite[]
+  subscription   Subscription?
+  rfqRecipients  RfqRecipient[]
+  rfqResponses   RfqResponse[]
+  targetedRfqs   Rfq[]          @relation("TargetedRfqs")
+  inquiries      Inquiry[]
+  dailyStats     DailyStat[]
+
+  @@index([status, industryId])
+  @@index([status, governorate])
+  @@index([status, verified])
+  @@index([featured])
+}
+
+model SupplierImage {
+  id         String   @id @default(cuid())
+  supplierId String
+  supplier   Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  url        String
+  caption    String?
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+}
+
+model Listing {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  supplierId      String
+  supplier        Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  categoryId      String
+  category        Category @relation(fields: [categoryId], references: [id])
+  type            String   @default("PRODUCT") // PRODUCT | SERVICE
+  title           String
+  description     String
+  specs           String   @default("[]") // JSON: [{ "label": string, "value": string }]
+  capabilities    String   @default("")
+  priceOnRequest  Boolean  @default(true)
+  priceMin        Float?
+  priceMax        Float?
+  currency        String   @default("EGP")
+  priceUnit       String?
+  moq             Int?
+  moqUnit         String?
+  leadTimeDays    Int?
+  status          String   @default("PENDING") // DRAFT | PENDING | APPROVED | REJECTED
+  moderationNote  String?
+  featured        Boolean  @default(false)
+  views           Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  approvedAt      DateTime?
+
+  images    ListingImage[]
+  rfqs      Rfq[]
+  inquiries Inquiry[]
+
+  @@index([status, categoryId])
+  @@index([supplierId, status])
+}
+
+model ListingImage {
+  id        String   @id @default(cuid())
+  listingId String
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  url       String
+  sortOrder Int      @default(0)
+}
+
+model Favorite {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  supplierId String
+  supplier   Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, supplierId])
+}
+
+model Rfq {
+  id               String    @id @default(cuid())
+  reference        String    @unique
+  buyerId          String
+  buyer            User      @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  categoryId       String
+  category         Category  @relation(fields: [categoryId], references: [id])
+  targetSupplierId String?
+  targetSupplier   Supplier? @relation("TargetedRfqs", fields: [targetSupplierId], references: [id], onDelete: SetNull)
+  listingId        String?
+  listing          Listing?  @relation(fields: [listingId], references: [id], onDelete: SetNull)
+  title            String
+  quantity         Int
+  unit             String
+  specs            String    @default("")
+  deadline         DateTime?
+  deliveryGovernorate String?
+  notes            String    @default("")
+  contactName      String
+  contactEmail     String
+  contactPhone     String
+  contactCompany   String?
+  status           String    @default("OPEN") // OPEN | CLOSED | REMOVED
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  attachments RfqAttachment[]
+  recipients  RfqRecipient[]
+  responses   RfqResponse[]
+
+  @@index([buyerId, createdAt])
+  @@index([status, categoryId])
+}
+
+model RfqAttachment {
+  id       String @id @default(cuid())
+  rfqId    String
+  rfq      Rfq    @relation(fields: [rfqId], references: [id], onDelete: Cascade)
+  url      String
+  filename String
+  size     Int
+  mimeType String
+}
+
+model RfqRecipient {
+  id         String    @id @default(cuid())
+  rfqId      String
+  rfq        Rfq       @relation(fields: [rfqId], references: [id], onDelete: Cascade)
+  supplierId String
+  supplier   Supplier  @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  direct     Boolean   @default(false)
+  viewedAt   DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@unique([rfqId, supplierId])
+  @@index([supplierId, createdAt])
+}
+
+model RfqResponse {
+  id           String   @id @default(cuid())
+  rfqId        String
+  rfq          Rfq      @relation(fields: [rfqId], references: [id], onDelete: Cascade)
+  supplierId   String
+  supplier     Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  message      String
+  unitPrice    Float?
+  currency     String   @default("EGP")
+  leadTimeDays Int?
+  validUntil   DateTime?
+  createdAt    DateTime @default(now())
+  readByBuyer  Boolean  @default(false)
+
+  @@unique([rfqId, supplierId])
+}
+
+model Inquiry {
+  id         String   @id @default(cuid())
+  buyerId    String
+  buyer      User     @relation("BuyerInquiries", fields: [buyerId], references: [id], onDelete: Cascade)
+  supplierId String
+  supplier   Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  listingId  String?
+  listing    Listing? @relation(fields: [listingId], references: [id], onDelete: SetNull)
+  subject    String
+  status     String   @default("OPEN") // OPEN | CLOSED
+  buyerUnread    Boolean @default(false)
+  supplierUnread Boolean @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  messages InquiryMessage[]
+
+  @@index([buyerId, updatedAt])
+  @@index([supplierId, updatedAt])
+}
+
+model InquiryMessage {
+  id        String   @id @default(cuid())
+  inquiryId String
+  inquiry   Inquiry  @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  senderId  String
+  sender    User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  body      String
+  createdAt DateTime @default(now())
+}
+
+model Plan {
+  id               String  @id @default(cuid())
+  code             String  @unique // FREE | GROWTH | PREMIUM
+  name             String
+  priceMonthly     Int // EGP
+  priceYearly      Int // EGP
+  maxListings      Int // -1 = unlimited
+  categoryLeads    Boolean @default(false) // receives RFQs broadcast to its industry
+  analytics        Boolean @default(false)
+  gallery          Boolean @default(false)
+  searchBoost      Int     @default(0)
+  featuredEligible Boolean @default(false)
+  features         String  @default("[]") // JSON string[] for display
+  sortOrder        Int     @default(0)
+  active           Boolean @default(true)
+
+  subscriptions Subscription[]
+  requested     Subscription[] @relation("RequestedPlan")
+}
+
+model Subscription {
+  id               String    @id @default(cuid())
+  supplierId       String    @unique
+  supplier         Supplier  @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  planId           String
+  plan             Plan      @relation(fields: [planId], references: [id])
+  status           String    @default("ACTIVE") // ACTIVE | EXPIRED | CANCELLED
+  billingCycle     String    @default("MONTHLY") // MONTHLY | YEARLY
+  currentPeriodEnd DateTime?
+  requestedPlanId  String?
+  requestedPlan    Plan?     @relation("RequestedPlan", fields: [requestedPlanId], references: [id])
+  requestedCycle   String?
+  requestedAt      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+model DailyStat {
+  id         String   @id @default(cuid())
+  supplierId String
+  supplier   Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  listingId  String   @default("") // "" = profile view
+  day        String // YYYY-MM-DD
+  views      Int      @default(0)
+
+  @@unique([supplierId, listingId, day])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String
+  entityId  String
+  detail    String?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+}

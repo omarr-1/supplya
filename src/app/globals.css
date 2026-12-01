@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-white text-ink-900 antialiased; font-feature-settings: "ss01", "tnum" 0; }
+  ::selection { background: #fbe6dc; }
+  :focus-visible { outline: 2px solid #d9480f; outline-offset: 2px; }
+}
+
+@layer components {
+  .container-page { @apply mx-auto w-full max-w-page px-4 sm:px-6 lg:px-8; }
+  .eyebrow { @apply font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-ink-500; }
+  .h-display { @apply text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl lg:text-[64px]; }
+  .h-section { @apply text-2xl font-semibold tracking-tight sm:text-[28px]; }
+
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-[4px] px-4 py-2.5 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60; }
+  .btn-primary { @apply btn bg-signal text-white hover:bg-signal-700; }
+  .btn-dark { @apply btn bg-ink-900 text-white hover:bg-ink-700; }
+  .btn-outline { @apply btn border border-ink-200 bg-white text-ink-900 hover:border-ink-400; }
+  .btn-ghost { @apply btn text-ink-700 hover:bg-ink-100; }
+  .btn-danger { @apply btn border border-red-200 bg-white text-red-700 hover:bg-red-50; }
+  .btn-sm { @apply px-3 py-1.5 text-[13px]; }
+
+  .input { @apply block w-full rounded-[4px] border border-ink-200 bg-white px-3 py-2 text-sm text-ink-900 placeholder:text-ink-400 transition-colors focus:border-ink-900 focus:outline-none focus:ring-0; }
+  .input[aria-invalid="true"] { @apply border-red-500; }
+  .label { @apply mb-1.5 block text-[13px] font-medium text-ink-800; }
+  .hint { @apply mt-1 text-xs text-ink-500; }
+  .error { @apply mt-1 text-xs text-red-600; }
+
+  .card { @apply rounded-md border border-ink-200 bg-white; }
+  .chip { @apply inline-flex items-center gap-1 rounded-[3px] border border-ink-200 px-2 py-0.5 text-xs text-ink-700; }
+  .tag { @apply inline-flex items-center gap-1 rounded-[3px] px-1.5 py-0.5 font-mono text-[10.5px] font-medium uppercase tracking-wider; }
+  .link { @apply text-ink-900 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900; }
+
+  .table-base { @apply w-full text-left text-sm; }
+  .table-base th { @apply border-b border-ink-200 px-3 py-2.5 font-mono text-[11px] font-medium uppercase tracking-wider text-ink-500; }
+  .table-base td { @apply border-b border-ink-100 px-3 py-3 align-top; }
+
+  .blueprint {
+    background-color: #111418;
+    background-image:
+      linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  .hatch {
+    background-image: repeating-linear-gradient(135deg, rgba(17,20,24,.06) 0 1px, transparent 1px 9px);
+  }
+}
