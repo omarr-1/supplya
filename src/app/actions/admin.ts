@@ -68,7 +68,7 @@ export async function setFeaturedAction(fd: FormData) {
 export async function adminUpdateSupplierAction(_: ActionState, fd: FormData): Promise<ActionState> {
   const admin = await requireRole("ADMIN");
   const supplier = await db.supplier.findUnique({ where: { id: str(fd, "supplierId") } });
-  if (!supplier) return { message: "Supplier not found." };
+  if (!supplier) return { message: "msg.notFound" };
   const res = await applyProfileUpdate(supplier, fd, { byAdmin: true });
   if (res?.ok) {
     await audit(admin.id, "supplier.edit", "supplier", supplier.id);
@@ -128,18 +128,19 @@ export async function saveCategoryAction(_: ActionState, fd: FormData): Promise<
   const id = values.categoryId;
   const slug = slugify(parsed.data.name);
   const clash = await db.category.findFirst({ where: { slug, id: id ? { not: id } : undefined } });
-  if (clash) return { errors: { name: "A category with this name already exists" }, values };
+  if (clash) return { errors: { name: "err.invalidChoice" }, values };
+  const d = parsed.data;
   if (id) {
     // Slug stays stable on rename so existing URLs keep working.
-    await db.category.update({ where: { id }, data: { name: parsed.data.name, description: parsed.data.description ?? null, icon: parsed.data.icon, sortOrder: parsed.data.sortOrder } });
+    await db.category.update({ where: { id }, data: { name: d.name, nameAr: d.nameAr ?? null, description: d.description ?? null, descriptionAr: d.descriptionAr ?? null, icon: d.icon, sortOrder: d.sortOrder } });
     await audit(admin.id, "category.update", "category", id);
   } else {
-    const c = await db.category.create({ data: { ...parsed.data, slug } });
+    const c = await db.category.create({ data: { name: d.name, nameAr: d.nameAr ?? null, description: d.description ?? null, descriptionAr: d.descriptionAr ?? null, icon: d.icon, sortOrder: d.sortOrder, slug } });
     await audit(admin.id, "category.create", "category", c.id);
   }
   revalidatePath("/admin/categories");
   revalidatePath("/categories");
-  return { ok: true, message: id ? "Category updated." : "Category created." };
+  return { ok: true, message: id ? "msg.categoryUpdated" : "msg.categoryCreated" };
 }
 
 export async function toggleCategoryAction(fd: FormData) {

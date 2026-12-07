@@ -32,11 +32,11 @@ export function isFile(v: FormDataEntryValue | null): v is File {
 }
 
 async function persist(folder: string, file: File, allow: "image" | "document") {
-  if (file.size > MAX_BYTES) throw new UploadError(`"${file.name}" is larger than ${process.env.MAX_UPLOAD_MB || 5} MB`);
+  if (file.size > MAX_BYTES) throw new UploadError(`err.fileSize|${file.name}|${process.env.MAX_UPLOAD_MB || 5}`);
   const buf = Buffer.from(await file.arrayBuffer());
   let kind = sniff(buf);
-  if (!kind) throw new UploadError(`"${file.name}" is not a supported file type`);
-  if (allow === "image" && !kind.mime.startsWith("image/")) throw new UploadError(`"${file.name}" must be a JPG, PNG or WebP image`);
+  if (!kind) throw new UploadError(`err.fileType|${file.name}`);
+  if (allow === "image" && !kind.mime.startsWith("image/")) throw new UploadError(`err.fileImage|${file.name}`);
   if (kind.ext === "zip") {
     // Office documents are zip containers; keep the office extension when the name claims one.
     const claimed = (file.name.split(".").pop() || "").toLowerCase();
@@ -50,7 +50,7 @@ async function persist(folder: string, file: File, allow: "image" | "document") 
 }
 
 /** Public image (logos, covers, listing photos). Returned URL is served by /media/[...path]. */
-export async function saveImage(folder: "logos" | "covers" | "listings" | "gallery", file: File) {
+export async function saveImage(folder: "logos" | "covers" | "listings" | "gallery" | "avatars", file: File) {
   const saved = await persist(`public/${folder}`, file, "image");
   return `/media/${folder}/${saved.name}`;
 }

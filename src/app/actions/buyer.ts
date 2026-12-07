@@ -24,13 +24,13 @@ export async function toggleFavoriteAction(fd: FormData) {
 
 export async function createInquiryAction(_: ActionState, fd: FormData): Promise<ActionState> {
   const user = await getCurrentUser();
-  if (!user) return { message: "Please sign in as a buyer to contact suppliers." };
-  if (user.role !== "BUYER") return { message: "Only buyer accounts can contact suppliers." };
+  if (!user) return { message: "msg.signInBuyer" };
+  if (user.role !== "BUYER") return { message: "msg.buyersOnly" };
   const values = formToObject(fd);
   const parsed = inquirySchema.safeParse(values);
   if (!parsed.success) return { errors: zodErrors(parsed.error), values };
   const supplier = await db.supplier.findFirst({ where: { id: values.supplierId, ...publicSupplierWhere }, select: { id: true } });
-  if (!supplier) return { message: "This supplier is not available." };
+  if (!supplier) return { message: "msg.supplierUnavailable" };
   let listingId: string | undefined;
   if (values.listingId) {
     const l = await db.listing.findFirst({ where: { id: values.listingId, supplierId: supplier.id, status: "APPROVED" }, select: { id: true } });
@@ -52,17 +52,17 @@ export async function replyInquiryAction(_: ActionState, fd: FormData): Promise<
   const parsed = messageSchema.safeParse(values);
   if (!parsed.success) return { errors: zodErrors(parsed.error), values };
   const inquiry = await db.inquiry.findUnique({ where: { id: values.inquiryId }, include: { supplier: { select: { ownerId: true } } } });
-  if (!inquiry) return { message: "Conversation not found." };
+  if (!inquiry) return { message: "msg.conversationNotFound" };
   const isBuyer = inquiry.buyerId === user.id;
   const isSupplier = inquiry.supplier.ownerId === user.id;
-  if (!isBuyer && !isSupplier) return { message: "You are not part of this conversation." };
-  if (inquiry.status === "CLOSED") return { message: "This conversation is closed." };
+  if (!isBuyer && !isSupplier) return { message: "msg.notInConversation" };
+  if (inquiry.status === "CLOSED") return { message: "msg.conversationClosed" };
   await db.$transaction([
     db.inquiryMessage.create({ data: { inquiryId: inquiry.id, senderId: user.id, body: parsed.data.body } }),
     db.inquiry.update({ where: { id: inquiry.id }, data: { buyerUnread: isSupplier, supplierUnread: isBuyer, updatedAt: new Date() } }),
   ]);
   revalidatePath(isBuyer ? `/account/inquiries/${inquiry.id}` : `/supplier/inquiries/${inquiry.id}`);
-  return { ok: true, message: "Message sent." };
+  return { ok: true, message: "msg.messageSent" };
 }
 
 export async function closeInquiryAction(fd: FormData) {
@@ -82,5 +82,5 @@ export async function updateAccountAction(_: ActionState, fd: FormData): Promise
   if (!parsed.success) return { errors: zodErrors(parsed.error), values };
   await db.user.update({ where: { id: user.id }, data: { name: parsed.data.name, phone: parsed.data.phone, company: parsed.data.company ?? null } });
   revalidatePath("/account/profile");
-  return { ok: true, message: "Account details saved." };
+  return { ok: true, message: "msg.accountSaved" };
 }

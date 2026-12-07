@@ -17,7 +17,7 @@ export function DashShell({ title, subtitle, nav, children }: { title: string; s
               <Link key={n.href} href={n.href} className="flex shrink-0 items-center gap-2.5 rounded-[4px] px-3 py-2 text-sm text-ink-700 hover:bg-white hover:text-ink-900">
                 <Icon name={n.icon} size={16} className="text-ink-400" />
                 <span className="flex-1">{n.label}</span>
-                {!!n.badge && <span className="rounded-[3px] bg-signal px-1.5 font-mono text-[11px] font-semibold text-white">{n.badge}</span>}
+                {!!n.badge && <span className="rounded-[3px] bg-accent px-1.5 font-mono text-[11px] font-semibold text-white">{n.badge}</span>}
               </Link>
             ))}
           </nav>

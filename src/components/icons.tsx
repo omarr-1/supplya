@@ -49,6 +49,17 @@ const P: Record<string, React.ReactNode> = {
   ban: <><circle cx="12" cy="12" r="8.5" /><path d="m6 6 12 12" /></>,
   trash: <><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></>,
   download: <><path d="M12 4v12m-5-5 5 5 5-5M4 20h16" /></>,
+  briefcase: <><path d="M3 8h18v12H3zM9 8V5h6v3M3 13h18" /></>,
+  lifebuoy: <><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="3.5" /><path d="m6 6 3.5 3.5m5 5L18 18m0-12-3.5 3.5m-5 5L6 18" /></>,
+  up: <><path d="m6 15 6-6 6 6" /></>,
+  down: <><path d="m6 9 6 6 6-6" /></>,
+  pin2: <><path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7" /></>,
+  palette: <><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-1 1.6-2.1-.5-1.4.3-2.4 1.8-2.4h1.6a3.5 3.5 0 0 0 3.5-3.5c0-5-3.8-9-8.5-9z" /><circle cx="8" cy="10" r="1.2" /><circle cx="12" cy="7.5" r="1.2" /><circle cx="16" cy="10" r="1.2" /></>,
+  linkedin: <><path d="M4 4h16v16H4z" /><path d="M8 10v6M8 7.5v.01M12 16v-6m0 2.5c0-1.5 1-2.5 2.2-2.5S16 11 16 12.5V16" /></>,
+  facebook: <><path d="M14 8h2.5V4.5H14A3.5 3.5 0 0 0 10.5 8v2.5H8V14h2.5v6.5H14V14h2.5l.5-3.5h-3V8.5c0-.3.2-.5.5-.5z" /></>,
+  instagram: <><rect x="4" y="4" width="16" height="16" rx="4.5" /><circle cx="12" cy="12" r="3.6" /><path d="M16.8 7.2v.01" /></>,
+  youtube: <><rect x="3" y="6" width="18" height="12" rx="3.5" /><path d="m10.5 9.5 4 2.5-4 2.5z" /></>,
+  whatsapp: <><path d="M4 20l1.2-3.8A8 8 0 1 1 8 19z" /><path d="M9 8.5c.3 2.6 2.4 4.9 5 5.5l1.2-1.3-1.7-1-.9.8c-1-.5-1.8-1.3-2.3-2.3l.8-.9-1-1.7z" /></>,
 };
 
 export type IconName = keyof typeof P;

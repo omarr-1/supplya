@@ -30,18 +30,18 @@ export async function expireLapsedSubscriptions() {
 }
 
 export const supplierCardSelect = {
-  id: true, slug: true, name: true, tagline: true, logoUrl: true, coverUrl: true, governorate: true, city: true, verified: true, supplierType: true,
-  yearEstablished: true, productsSummary: true, moq: true, moqUnit: true, createdAt: true,
-  industry: { select: { name: true, icon: true, slug: true } },
+  id: true, slug: true, name: true, nameAr: true, tagline: true, taglineAr: true, logoUrl: true, coverUrl: true, brandColor: true, governorate: true, city: true,
+  verified: true, supplierType: true, yearEstablished: true, productsSummary: true, moq: true, moqUnit: true, createdAt: true,
+  industry: { select: { name: true, nameAr: true, icon: true, slug: true } },
   subscription: { select: { status: true, currentPeriodEnd: true, plan: { select: { code: true, featuredEligible: true } } } },
   _count: { select: { listings: { where: { status: "APPROVED" } } } },
 } satisfies Prisma.SupplierSelect;
 
 export const listingCardSelect = {
-  id: true, slug: true, title: true, type: true, priceOnRequest: true, priceMin: true, priceMax: true, currency: true, priceUnit: true, moq: true, moqUnit: true,
+  id: true, slug: true, title: true, titleAr: true, type: true, priceOnRequest: true, priceMin: true, priceMax: true, currency: true, priceUnit: true, moq: true, moqUnit: true,
   images: { select: { url: true }, orderBy: { sortOrder: "asc" }, take: 1 },
-  category: { select: { icon: true, name: true, slug: true } },
-  supplier: { select: { name: true, slug: true, governorate: true, verified: true } },
+  category: { select: { icon: true, name: true, nameAr: true, slug: true } },
+  supplier: { select: { name: true, nameAr: true, slug: true, governorate: true, verified: true } },
 } satisfies Prisma.ListingSelect;
 
 export function isPremium(s: { subscription: { status: string; currentPeriodEnd: Date | null; plan: { code: string } } | null }) {
@@ -56,7 +56,7 @@ export async function searchSuppliers(f: SupplierFilters) {
   if (f.q) {
     const terms = f.q.trim().split(/\s+/).slice(0, 6);
     for (const t of terms) {
-      and.push({ OR: [{ name: ci(t) }, { tagline: ci(t) }, { description: ci(t) }, { productsSummary: ci(t) }, { capabilities: ci(t) }, { city: ci(t) }, { listings: { some: { status: "APPROVED", title: ci(t) } } }] });
+      and.push({ OR: [{ name: ci(t) }, { nameAr: ci(t) }, { tagline: ci(t) }, { taglineAr: ci(t) }, { description: ci(t) }, { descriptionAr: ci(t) }, { productsSummary: ci(t) }, { capabilities: ci(t) }, { city: ci(t) }, { listings: { some: { status: "APPROVED", OR: [{ title: ci(t) }, { titleAr: ci(t) }] } } }] });
     }
   }
   if (f.industry) and.push({ industry: { slug: f.industry } });
@@ -83,7 +83,7 @@ export async function searchListings(f: ListingFilters) {
   const and: Prisma.ListingWhereInput[] = [publicListingWhere];
   if (f.q) {
     for (const t of f.q.trim().split(/\s+/).slice(0, 6)) {
-      and.push({ OR: [{ title: ci(t) }, { description: ci(t) }, { capabilities: ci(t) }, { specs: ci(t) }, { supplier: { name: ci(t) } }] });
+      and.push({ OR: [{ title: ci(t) }, { titleAr: ci(t) }, { description: ci(t) }, { descriptionAr: ci(t) }, { capabilities: ci(t) }, { specs: ci(t) }, { supplier: { name: ci(t) } }, { supplier: { nameAr: ci(t) } }] });
     }
   }
   if (f.category) and.push({ category: { slug: f.category } });
@@ -121,6 +121,35 @@ export async function activeCategories() {
 
 export function toCard<T extends { subscription: { status: string; currentPeriodEnd: Date | null; plan: { code: string } } | null }>(s: T) {
   return { ...s, premium: isPremium(s) };
+}
+
+// ---------- Experts ----------
+
+/** Only approved experts with an active owner account are public. */
+export const publicExpertWhere: Prisma.ExpertWhereInput = { status: "APPROVED", owner: { status: "ACTIVE" } };
+
+export const expertCardSelect = {
+  id: true, slug: true, name: true, headline: true, headlineAr: true, avatarUrl: true, specialties: true, governorate: true, yearsExperience: true,
+  verified: true, rateType: true, rateMin: true, rateMax: true, freeConsultation: true, languages: true, createdAt: true,
+} satisfies Prisma.ExpertSelect;
+
+export type ExpertFilters = { q?: string; area?: string; gov?: string; lang?: string; verified?: string; free?: string; page?: number };
+
+export async function searchExperts(f: ExpertFilters) {
+  const and: Prisma.ExpertWhereInput[] = [publicExpertWhere];
+  if (f.q) for (const t of f.q.trim().split(/\s+/).slice(0, 6)) and.push({ OR: [{ name: ci(t) }, { headline: ci(t) }, { headlineAr: ci(t) }, { bio: ci(t) }, { bioAr: ci(t) }, { industries: ci(t) }] });
+  if (f.area) and.push({ specialties: ci(f.area) });
+  if (f.gov) and.push({ governorate: f.gov });
+  if (f.lang === "en" || f.lang === "ar") and.push({ languages: ci(f.lang) });
+  if (f.verified === "1") and.push({ verified: true });
+  if (f.free === "1") and.push({ freeConsultation: true });
+  const where: Prisma.ExpertWhereInput = { AND: and };
+  const page = Math.max(1, f.page || 1);
+  const [total, items] = await Promise.all([
+    db.expert.count({ where }),
+    db.expert.findMany({ where, orderBy: [{ verified: "desc" }, { profileViews: "desc" }, { createdAt: "desc" }], skip: (page - 1) * PAGE_SIZE, take: PAGE_SIZE, select: expertCardSelect }),
+  ]);
+  return { total, items, page, totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
 }
 
 export function first(v: string | string[] | undefined) {

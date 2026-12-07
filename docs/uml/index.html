@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rafid UML</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: an engineering reference sheet — precise, quiet, legible.
+   IDEA: a printed blueprint plate of the Rafid data model, pinned above a desk.
+   PICTURE: the full UML class diagram; hover or tap a class to trace its associations; then the use-case plate.
+   COLOUR and TYPE: Rafid charcoal + emerald, steel blue for the buyer side, brass for Hire an Expert; IBM Plex Sans + Mono.
+   LAYOUT: modest title, diagram first and wide, association table, then use cases. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f7f8,#0e1012);--paper:light-dark(#ffffff,#16191c);--ink:light-dark(#16181b,#e6e9ec);
+  --muted:light-dark(#5d636b,#9aa1aa);--line:light-dark(#c9ced4,#353b43);--grid:light-dark(#eef0f1,#1b1f23);
+  --acct:light-dark(#16181b,#d7dce2);--acctT:light-dark(#ffffff,#16181b);
+  --sup:light-dark(#0a8f62,#2fb383);--supT:light-dark(#ffffff,#0e1012);
+  --buy:light-dark(#2d6a8a,#5aa3c7);--buyT:light-dark(#ffffff,#0e1012);
+  --exp:light-dark(#9a6b12,#d4a447);--expT:light-dark(#ffffff,#0e1012);
+  --enum:light-dark(#eef0f1,#23282e);--hi:light-dark(#0a8f62,#2fb383)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05;margin:0 0 10px;text-wrap:balance;font-weight:700}
+h2{font-size:24px;line-height:1.2;margin:0 0 6px}
+p{margin:0 0 12px;max-width:72ch}
+.lede{color:var(--muted);font-size:17px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 12px}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--muted);margin-right:auto}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key i{width:14px;height:14px;border-radius:3px;display:inline-block}
+button{font:inherit;font-size:14px;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.plate{background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:auto;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.plate svg{display:block}
+.plate.fit svg{width:100%;height:auto}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--muted);margin-top:10px;max-width:92ch}
+svg text{font-family:"IBM Plex Mono",ui-monospace,monospace}
+svg .cls{cursor:pointer;outline:none}
+svg .cls:focus-visible rect.frame{stroke:var(--hi);stroke-width:2.5}
+svg .edge{transition:opacity .15s}
+svg.focus .edge{opacity:.12}svg.focus .edge.on{opacity:1}
+svg.focus .cls{opacity:.35}svg.focus .cls.on{opacity:1}
+svg .edge.on line{stroke:var(--hi);stroke-width:2}
+@media(prefers-reduced-motion:reduce){svg .edge{transition:none}}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:13px;color:var(--muted)}
+td.m{font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.note{font-size:13px;color:var(--muted)}
+code{overflow-wrap:anywhere;font-family:"IBM Plex Mono",monospace;font-size:.92em}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--muted)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <h1>Rafid domain model</h1>
+  <p class="lede">UML class diagram of the 21 Prisma models behind Rafid (رافد), the industrial marketplace for Egypt, with every association and its multiplicity. Below it are the use cases for visitors, buyers, suppliers, experts and admins. Drawn from <code>prisma/schema.prisma</code> on branch <code>v2</code>.</p>
+
+  <div class="bar">
+    <div class="key">
+      <span><i style="background:var(--acct)"></i>Accounts, catalogue, audit</span>
+      <span><i style="background:var(--sup)"></i>Supplier side and monetisation</span>
+      <span><i style="background:var(--buy)"></i>Buyer engagement and RFQs</span>
+      <span><i style="background:var(--exp)"></i>Hire an Expert</span>
+    </div>
+    <button type="button" id="fitBtn" aria-pressed="true">Fit to width</button>
+    <button type="button" id="clearBtn">Clear highlight</button>
+  </div>
+  <figure>
+    <div class="plate fit" id="plate"><svg id="cd" role="img" aria-label="UML class diagram. A User owns at most one Supplier and at most one Expert. A Supplier offers Listings and has images, profile sections, one Subscription to a Plan, and daily stats. Buyers save suppliers, open Inquiries and post RFQs; each RFQ has attachments, recipient suppliers and one response per supplier. Buyers and suppliers create ExpertRequests, which may be assigned to an Expert and contain ExpertMessages."></svg></div>
+    <figcaption>Hover or tap a class to trace its associations; tap empty space to clear. A filled diamond marks composition (children are deleted with their parent). Some optional references are shown as attributes instead of lines, such as <code>target: Supplier [0..1]</code> on Rfq. Fields ending in <code>Ar</code> hold the Arabic version of a text. Enumerations are stored as strings and validated in the app.</figcaption>
+  </figure>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Associations</h2>
+  <p class="note">Every line in the class diagram.</p>
+  <table class="stack" id="assoc"><thead><tr><th>Class</th><th>Mult.</th><th>Association</th><th>Mult.</th><th>Class</th><th>Kind</th></tr></thead><tbody></tbody></table>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Use cases</h2>
+  <p class="note">Who does what in Rafid. A buyer is a signed-in visitor, so buyers inherit every visitor use case. Every page is available in English and Arabic.</p>
+  <figure>
+    <div class="plate fit" id="plate2"><svg id="uc" role="img" aria-label="UML use-case diagram. Visitors search, browse, view profiles, switch language and sign up. Buyers post RFQs, compare quotes, message and save suppliers, and request expert help. Experts edit their profile, accept or decline requests, message requesters and complete engagements. Suppliers customize their profile, manage and pin listings, quote, reply, view analytics, request plans and request expert help. Admins approve and verify suppliers and experts, moderate listings, monitor RFQs, route help requests, manage categories, activate subscriptions and suspend users."></svg></div>
+    <figcaption>Posting an RFQ always includes routing it. The chosen supplier receives it directly. Approved suppliers in that industry on a paid plan with industry leads also receive it, up to 25. A general help request is routed by an admin to an approved expert.</figcaption>
+  </figure>
+</div></section>
+
+<script>
+{
+const W=220, LH=17, HD=34, PAD=12;
+const X=[40,330,620,910,1200,1490];
+// [id, module, col, y, attributes, stereotype]
+const C=[
+ ['Expert','exp',0,280,['slug: String {unique}','name: String','headline(Ar): String','specialties: Area [1..4]','languages: String','rateType: RateType','rateMin: Float [0..1]','rateMax: Float [0..1]','status: ReviewStatus','verified: Boolean']],
+ ['ExpertRequest','exp',0,540,['reference: String {unique}','area: Area','title: String','description: String','urgency: Urgency','status: RequestStatus','routedAt: DateTime [0..1]','declineNote: String [0..1]']],
+ ['ExpertMessage','exp',0,780,['body: String','createdAt: DateTime','sender: User']],
+ ['InquiryMessage','buy',1,40,['body: String','createdAt: DateTime']],
+ ['User','acct',1,320,['email: String {unique}','name: String','role: Role','status: UserStatus','phone: String [0..1]','company: String [0..1]','lastLoginAt: DateTime [0..1]']],
+ ['AuditLog','acct',1,600,['action: String','entity: String','entityId: String','detail: String [0..1]','createdAt: DateTime']],
+ ['Inquiry','buy',2,40,['subject: String','status: ThreadStatus','buyerUnread: Boolean','supplierUnread: Boolean','listing: Listing [0..1]']],
+ ['Favorite','buy',2,230,['createdAt: DateTime','{unique user + supplier}']],
+ ['Rfq','buy',2,430,['reference: String {unique}','title: String','quantity: Int','unit: String','deadline: DateTime [0..1]','contact*: String','status: RfqStatus','target: Supplier [0..1]','listing: Listing [0..1]']],
+ ['RfqAttachment','buy',2,700,['url: String {private}','filename: String','size: Int','mimeType: String']],
+ ['SupplierSection','sup',3,40,['title(Ar): String','body(Ar): String','sortOrder: Int']],
+ ['RfqRecipient','buy',3,470,['direct: Boolean','viewedAt: DateTime [0..1]']],
+ ['RfqResponse','buy',3,640,['message: String','unitPrice: Float [0..1]','leadTimeDays: Int [0..1]','validUntil: DateTime [0..1]','readByBuyer: Boolean']],
+ ['Category','acct',4,40,['slug: String {unique}','name(Ar): String','icon: String','sortOrder: Int','active: Boolean']],
+ ['Supplier','sup',4,300,['slug: String {unique}','name(Ar): String','tagline(Ar): String [0..1]','supplierType: SupplierType','governorate: String','status: ReviewStatus','verified: Boolean','brandColor: String [0..1]','hours: JSON [0..1]','featuredUntil: DateTime [0..1]','moq: Int [0..1]','profileViews: Int']],
+ ['DailyStat','sup',4,620,['day: String','listingId: String','views: Int']],
+ ['Listing','sup',5,40,['slug: String {unique}','type: ListingType','title(Ar): String','priceOnRequest: Boolean','priceMin: Float [0..1]','priceMax: Float [0..1]','status: ListingStatus','pinned: Boolean','profileOrder: Int']],
+ ['ListingImage','sup',5,280,['url: String','sortOrder: Int']],
+ ['SupplierImage','sup',5,400,['url: String','caption: String [0..1]','sortOrder: Int']],
+ ['Subscription','sup',5,550,['status: SubStatus','billingCycle: Cycle','currentPeriodEnd: DateTime [0..1]','requestedPlan: Plan [0..1]','requestedAt: DateTime [0..1]']],
+ ['Plan','sup',5,740,['code: String {unique}','name(Ar): String','priceMonthly: Int','maxListings: Int','categoryLeads: Boolean','analytics: Boolean','gallery: Boolean','featuredEligible: Boolean']],
+ ['RequestStatus','enum',0,920,['NEW','ACCEPTED','DECLINED','COMPLETED','CANCELLED'],'enumeration'],
+ ['Role','enum',1,920,['BUYER','SUPPLIER','EXPERT','ADMIN'],'enumeration'],
+ ['ReviewStatus','enum',2,920,['PENDING','APPROVED','REJECTED','SUSPENDED'],'enumeration'],
+ ['ListingStatus','enum',3,920,['DRAFT','PENDING','APPROVED','REJECTED'],'enumeration'],
+ ['RfqStatus','enum',4,920,['OPEN','CLOSED','REMOVED'],'enumeration']
+];
+// [a, multA, b, multB, label, kind('assoc'|'comp' — comp: a is the whole), labelT]
+const E=[
+ ['User','1','Expert','0..1','owns','assoc',.5],
+ ['User','1','ExpertRequest','*','requests','assoc',.55],
+ ['Expert','0..1','ExpertRequest','*','assigned','assoc',.5],
+ ['ExpertRequest','1','ExpertMessage','*','','comp',0],
+ ['User','1','Supplier','0..1','owns','assoc',.5],
+ ['User','1','Favorite','*','saves','assoc',.5],
+ ['Supplier','1','Favorite','*','saved','assoc',.5],
+ ['User','1','Rfq','*','posts','assoc',.5],
+ ['User','1','Inquiry','*','opens','assoc',.5],
+ ['User','1','InquiryMessage','*','sends','assoc',0],
+ ['Inquiry','1','InquiryMessage','*','','comp',0],
+ ['Supplier','1','Inquiry','*','receives','assoc',.5],
+ ['User','0..1','AuditLog','*','acts in','assoc',.5],
+ ['Category','1','Supplier','*','industry','assoc',.5],
+ ['Category','1','Listing','*','','assoc',0],
+ ['Category','1','Rfq','*','','assoc',0],
+ ['Supplier','1','SupplierSection','*','','comp',0],
+ ['Supplier','1','Listing','*','offers','comp',.5],
+ ['Supplier','1','SupplierImage','*','','comp',0],
+ ['Listing','1','ListingImage','*','','comp',0],
+ ['Supplier','1','Subscription','0..1','','comp',0],
+ ['Plan','1','Subscription','*','','assoc',0],
+ ['Supplier','1','DailyStat','*','','comp',0],
+ ['Rfq','1','RfqAttachment','*','','comp',0],
+ ['Rfq','1','RfqRecipient','*','','comp',0],
+ ['Supplier','1','RfqRecipient','*','sent to','assoc',.5],
+ ['Rfq','1','RfqResponse','*','','comp',0],
+ ['Supplier','1','RfqResponse','*','quotes','assoc',.5]
+];
+const MEAN={owns:'Account owns at most one supplier or expert profile',requests:'Buyer or supplier asks for expert help',assigned:'Expert chosen directly, or assigned by an admin',saves:'Buyer shortlists suppliers',saved:'Supplier appears in shortlists',posts:'Buyer posts requests for quotation',opens:'Buyer opens message threads',sends:'Author of each message',receives:'Supplier receives buyer inquiries','acts in':'Admin who performed a logged action',industry:'Supplier’s main industry',offers:'Supplier’s product and service listings','sent to':'Suppliers an RFQ was routed to',quotes:'One quote per supplier per RFQ'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const B={};
+for(const [id,mod,col,y,attrs,st] of C){const hd=st?HD+12:HD;B[id]={id,mod,x:X[col],y,w:W,h:hd+attrs.length*LH+PAD,attrs,st,hd}}
+const ctr=b=>[b.x+b.w/2,b.y+b.h/2];
+function edgePt(b,dx,dy){const [cx,cy]=ctr(b);const t=Math.min(b.w/2/Math.abs(dx||1e-9),b.h/2/Math.abs(dy||1e-9));return [cx+dx*t,cy+dy*t]}
+const fill={acct:'var(--acct)',sup:'var(--sup)',buy:'var(--buy)',exp:'var(--exp)',enum:'var(--enum)'};
+const tfill={acct:'var(--acctT)',sup:'var(--supT)',buy:'var(--buyT)',exp:'var(--expT)',enum:'var(--ink)'};
+let edges='',boxes='';
+E.forEach(([a,ma,b,mb,lab,kind,lt])=>{
+  const A=B[a],Bb=B[b];const [ax,ay]=ctr(A),[bx,by]=ctr(Bb);const dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,nx=-uy,ny=ux;
+  const p=edgePt(A,dx,dy),q=edgePt(Bb,-dx,-dy);
+  let g=`<g class="edge" data-a="${a}" data-b="${b}"><line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="currentColor" stroke-width="1.3"/>`;
+  if(kind==='comp'){const d=(s,o)=>`${(p[0]+ux*s+nx*o).toFixed(1)},${(p[1]+uy*s+ny*o).toFixed(1)}`;g+=`<polygon points="${d(0,0)} ${d(9,5)} ${d(18,0)} ${d(9,-5)}" fill="currentColor"/>`}
+  const off=kind==='comp'?26:14;
+  const ml=(pt,s,m)=>`<text x="${(pt[0]+ux*s+nx*10).toFixed(1)}" y="${(pt[1]+uy*s+ny*10+4).toFixed(1)}" font-size="12" text-anchor="middle" fill="currentColor">${esc(m)}</text>`;
+  g+=ml(p,off,ma)+ml(q,-14,mb);
+  if(lab&&lt){const mx=p[0]+(q[0]-p[0])*lt,my=p[1]+(q[1]-p[1])*lt,tw=lab.length*7+10;g+=`<rect x="${(mx-tw/2).toFixed(1)}" y="${(my-9).toFixed(1)}" width="${tw}" height="17" rx="3" fill="var(--paper)"/><text x="${mx.toFixed(1)}" y="${(my+4).toFixed(1)}" font-size="12" text-anchor="middle" fill="var(--muted)" font-style="italic">${esc(lab)}</text>`}
+  edges+=g+'</g>';
+});
+for(const b of Object.values(B)){
+  let t=`<g class="cls" data-id="${b.id}" tabindex="0" role="button" aria-label="${b.id}"><rect class="frame" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="5" fill="var(--paper)" stroke="var(--line)" stroke-width="1.2"/>`;
+  t+=`<path d="M${b.x} ${b.y+5}a5 5 0 0 1 5-5h${b.w-10}a5 5 0 0 1 5 5v${b.hd-5}h-${b.w}z" fill="${fill[b.mod]}"/>`;
+  if(b.st)t+=`<text x="${b.x+b.w/2}" y="${b.y+15}" font-size="11" text-anchor="middle" fill="${tfill[b.mod]}">«${b.st}»</text>`;
+  t+=`<text x="${b.x+b.w/2}" y="${b.y+b.hd-11}" font-size="13.5" font-weight="500" text-anchor="middle" fill="${tfill[b.mod]}" style="font-family:'IBM Plex Sans',sans-serif">${esc(b.id)}</text>`;
+  b.attrs.forEach((a,i)=>{t+=`<text x="${b.x+10}" y="${b.y+b.hd+15+i*LH}" font-size="12" fill="currentColor">${esc(a)}</text>`});
+  boxes+=t+'</g>';
+}
+const cd=document.getElementById('cd');
+cd.setAttribute('viewBox','0 0 1750 1090');cd.setAttribute('width','1750');cd.setAttribute('height','1090');
+cd.innerHTML=`<g style="color:var(--ink)">${edges}${boxes}</g>`;
+function focusOn(id){
+  if(!id){cd.classList.remove('focus');cd.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));return}
+  cd.classList.add('focus');const keep=new Set([id]);
+  cd.querySelectorAll('.edge').forEach(e=>{const on=e.dataset.a===id||e.dataset.b===id;e.classList.toggle('on',on);if(on){keep.add(e.dataset.a);keep.add(e.dataset.b)}});
+  cd.querySelectorAll('.cls').forEach(c=>c.classList.toggle('on',keep.has(c.dataset.id)));
+}
+let pinned=null;
+cd.addEventListener('mouseover',e=>{const g=e.target.closest('.cls');if(g&&!pinned)focusOn(g.dataset.id)});
+cd.addEventListener('mouseleave',()=>{if(!pinned)focusOn(null)});
+cd.addEventListener('click',e=>{const g=e.target.closest('.cls');pinned=g?(pinned===g.dataset.id?null:g.dataset.id):null;focusOn(pinned)});
+cd.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.cls')){e.preventDefault();e.target.closest('.cls').dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+document.getElementById('clearBtn').addEventListener('click',()=>{pinned=null;focusOn(null)});
+const fitBtn=document.getElementById('fitBtn');
+const plates=[document.getElementById('plate'),document.getElementById('plate2')];
+function setFit(on){plates.forEach(p=>p.classList.toggle('fit',on));fitBtn.setAttribute('aria-pressed',String(on));fitBtn.textContent=on?'Fit to width':'Actual size'}
+fitBtn.addEventListener('click',()=>setFit(fitBtn.getAttribute('aria-pressed')!=='true'));
+if(window.innerWidth<720)setFit(false);
+
+document.querySelector('#assoc tbody').innerHTML=E.map(([a,ma,b,mb,lab,kind])=>`<tr><td>${esc(a)}</td><td class="m">${esc(ma)}</td><td>${esc(lab?(MEAN[lab]||lab):(kind==='comp'?'is made up of':'classifies'))}</td><td class="m">${esc(mb)}</td><td>${esc(b)}</td><td>${kind==='comp'?'Composition':'Association'}</td></tr>`).join('');
+
+// Use-case diagram
+const UC={
+ L:[['Search & filter suppliers',60],['Browse products',110],['View supplier & expert profiles',160],['Switch English / العربية',210],['Sign up / sign in',260],
+    ['Post an RFQ',340],['Compare quotes',390],['Message suppliers',440],['Save suppliers',490],['Request expert help',540],
+    ['Edit expert profile',620],['Accept or decline requests',670],['Message requesters',720],['Mark engagement completed',770]],
+ R:[['Customize profile & brand',50],['Manage & pin listings',100],['Quote on RFQs',150],['Reply to inquiries',200],['View analytics',250],['Request plan upgrade',300],['Request expert help',350],
+    ['Approve & verify suppliers',430],['Moderate listings',480],['Monitor & remove RFQs',530],['Approve & verify experts',580],['Route help requests',630],['Manage categories',680],['Activate subscriptions',730],['Suspend users',780]]
+};
+const LX=335,RX=765,RXr=118,RY=20;
+const actor=(x,y,name)=>`<g><circle cx="${x}" cy="${y-30}" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="${x}" y1="${y-20}" x2="${x}" y2="${y+6}" stroke="currentColor" stroke-width="1.6"/><line x1="${x-15}" y1="${y-11}" x2="${x+15}" y2="${y-11}" stroke="currentColor" stroke-width="1.6"/><line x1="${x}" y1="${y+6}" x2="${x-12}" y2="${y+26}" stroke="currentColor" stroke-width="1.6"/><line x1="${x}" y1="${y+6}" x2="${x+12}" y2="${y+26}" stroke="currentColor" stroke-width="1.6"/><text x="${x}" y="${y+46}" font-size="13" text-anchor="middle" fill="currentColor" style="font-family:'IBM Plex Sans',sans-serif;font-weight:600">${name}</text></g>`;
+const ell=(x,y,t,c)=>`<ellipse cx="${x}" cy="${y}" rx="${RXr}" ry="${RY}" fill="var(--paper)" stroke="${c}" stroke-width="1.4"/><text x="${x}" y="${y+4}" font-size="12" text-anchor="middle" fill="currentColor" style="font-family:'IBM Plex Sans',sans-serif">${esc(t)}</text>`;
+const link=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="1.1" opacity=".7"/>`;
+let u=`<rect x="190" y="18" width="760" height="800" rx="8" fill="none" stroke="var(--line)" stroke-width="1.4"/><text x="205" y="40" font-size="13" fill="var(--muted)" style="font-family:'IBM Plex Sans',sans-serif;font-weight:600">Rafid</text>`;
+const VIS=[70,165],BUY=[70,445],EXP=[70,700],SUP=[1080,200],ADM=[1080,610];
+UC.L.forEach(([t,y],i)=>{const a=i<5?VIS:i<10?BUY:EXP;u+=link(a[0]+18,a[1]-11,LX-RXr,y)});
+UC.R.forEach(([t,y],i)=>{const a=i<7?SUP:ADM;u+=link(a[0]-18,a[1]-11,RX+RXr,y)});
+const MIDX=555;
+u+=`<line x1="${LX+RXr}" y1="340" x2="${MIDX-104+6}" y2="340" stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 4"/><polygon points="${MIDX-104+6},340 ${MIDX-104-4},335 ${MIDX-104-4},345" fill="currentColor"/><text x="${(LX+RXr+MIDX-104)/2+3}" y="332" font-size="11" text-anchor="middle" fill="var(--muted)">«include»</text>`;
+u+=`<line x1="${BUY[0]}" y1="${BUY[1]-42}" x2="${VIS[0]}" y2="${VIS[1]+80}" stroke="currentColor" stroke-width="1.3"/><polygon points="${VIS[0]},${VIS[1]+66} ${VIS[0]-8},${VIS[1]+80} ${VIS[0]+8},${VIS[1]+80}" fill="var(--paper)" stroke="currentColor" stroke-width="1.3"/>`;
+UC.L.forEach(([t,y],i)=>{u+=ell(LX,y,t,i<5?'var(--line)':i<10?'var(--buy)':'var(--exp)')});
+UC.R.forEach(([t,y],i)=>{u+=ell(RX,y,t,i<7?'var(--sup)':'var(--acct)')});
+u+=ell(MIDX+8,340,'Route RFQ to suppliers','var(--buy)').replace(`rx="${RXr}"`,'rx="104"');
+u+=actor(...VIS,'Visitor')+actor(...BUY,'Buyer')+actor(...EXP,'Expert')+actor(...SUP,'Supplier')+actor(...ADM,'Admin');
+const uc=document.getElementById('uc');
+uc.setAttribute('viewBox','0 0 1140 840');uc.setAttribute('width','1140');uc.setAttribute('height','840');
+uc.innerHTML=`<g style="color:var(--ink)">${u}</g>`;
+}
+</script>
+</body>
+</html>

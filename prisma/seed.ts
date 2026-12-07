@@ -1,20 +1,22 @@
 /* eslint-disable no-console */
 /**
- * Seed data for Supplya.
+ * Seed data for Rafid.
  *
  * DEMO ACCOUNTS (development only — change or remove before production):
- *   Admin     admin@supplya.test      Admin#2026
- *   Buyer     buyer@supplya.test      Buyer#2026
- *   Supplier  supplier@supplya.test   Supplier#2026   (Nile Polymer Industries — Premium, verified)
- *   Supplier  pending@supplya.test    Supplier#2026   (Delta Weave Textiles — awaiting admin approval)
- *   Supplier  free@supplya.test       Supplier#2026   (Sinai Stone & Marble — Free plan)
- * Every other seeded supplier account uses the password Supplier#2026.
+ *   Admin     admin@rafid.test      Admin#2026
+ *   Buyer     buyer@rafid.test      Buyer#2026
+ *   Supplier  supplier@rafid.test   Supplier#2026   (Nile Polymer Industries — Premium, verified)
+ *   Supplier  pending@rafid.test    Supplier#2026   (Delta Weave Textiles — awaiting admin approval)
+ *   Supplier  free@rafid.test       Supplier#2026   (Sinai Stone & Marble — Free plan)
+ *   Expert    expert@rafid.test       Expert#2026     (Eng. Hany Abdelaziz — approved, verified)
+ * Every other seeded supplier account uses Supplier#2026; every other expert account uses Expert#2026.
  *
  * Company names below are fictional.
  */
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { randomBytes } from "crypto";
+import { applyUpgrade } from "./rafid-data";
 
 const db = new PrismaClient();
 
@@ -63,7 +65,7 @@ type SeedSupplier = {
 
 const SUPPLIERS: SeedSupplier[] = [
   {
-    email: "supplier@supplya.test", owner: "Karim Adel", name: "Nile Polymer Industries", slug: "nile-polymer-industries", tagline: "Injection-moulded and blow-moulded plastics since 1998",
+    email: "supplier@rafid.test", owner: "Karim Adel", name: "Nile Polymer Industries", slug: "nile-polymer-industries", tagline: "Injection-moulded and blow-moulded plastics since 1998",
     cat: "plastics-rubber", type: "MANUFACTURER", gov: "Sharqia", city: "10th of Ramadan City", year: 1998, employees: "201-500", plan: "PREMIUM", verified: true, featured: true, daysAgo: 400,
     desc: "Nile Polymer Industries runs 46 injection-moulding and 12 blow-moulding machines across two plants in 10th of Ramadan City. We produce household containers, industrial crates, closures and custom technical parts for FMCG, agriculture and automotive customers in Egypt, the Gulf and East Africa. In-house mould design and maintenance keeps lead times short for new tooling.",
     caps: ["Injection moulding 80–1,200 tonnes", "Extrusion blow moulding up to 220 L", "In-house mould design and repair", "Pad printing and in-mould labelling", "Food-grade PP and HDPE production"],
@@ -77,7 +79,7 @@ const SUPPLIERS: SeedSupplier[] = [
     ],
   },
   {
-    email: "steel@supplya.test", owner: "Hossam Fawzy", name: "Suez Gulf Steel Structures", slug: "suez-gulf-steel-structures", tagline: "Pre-engineered buildings and heavy steel fabrication",
+    email: "steel@rafid.test", owner: "Hossam Fawzy", name: "Suez Gulf Steel Structures", slug: "suez-gulf-steel-structures", tagline: "Pre-engineered buildings and heavy steel fabrication",
     cat: "metal-steel", type: "FACTORY", gov: "Suez", city: "Ain Sokhna", year: 2006, employees: "501-1000", plan: "PREMIUM", verified: true, featured: true, daysAgo: 380,
     desc: "Fabricator of pre-engineered steel buildings, heavy structural steel and process-plant steelwork with 36,000 tonnes of annual capacity at Ain Sokhna. Automated beam lines, submerged-arc welding and an in-house galvanising partner let us deliver warehouses, factories and logistics hubs on tight schedules.",
     caps: ["36,000 t/year fabrication capacity", "CNC beam drilling and plasma cutting", "Submerged-arc and MIG welding", "Shot blasting and industrial painting", "Design-and-build for PEB warehouses"],
@@ -90,7 +92,7 @@ const SUPPLIERS: SeedSupplier[] = [
     ],
   },
   {
-    email: "textiles@supplya.test", owner: "Mona Saber", name: "Mahalla Cotton Mills", slug: "mahalla-cotton-mills", tagline: "Egyptian cotton yarn, fabrics and home textiles",
+    email: "textiles@rafid.test", owner: "Mona Saber", name: "Mahalla Cotton Mills", slug: "mahalla-cotton-mills", tagline: "Egyptian cotton yarn, fabrics and home textiles",
     cat: "textiles-garments", type: "MANUFACTURER", gov: "Gharbia", city: "El Mahalla El Kubra", year: 1979, employees: "1000+", plan: "PREMIUM", verified: true, featured: true, daysAgo: 360,
     desc: "Vertically integrated mill spinning long- and extra-long-staple Egyptian cotton into combed yarns, woven fabrics and finished home textiles. Our dye house and finishing lines serve hotel, retail and private-label customers in Europe and the Middle East.",
     caps: ["Ring and compact spinning Ne 20–120", "Air-jet weaving, 320 cm width", "Reactive and vat dyeing", "Cut-and-sew for bedding and towels", "Private label and custom packaging"],
@@ -103,7 +105,7 @@ const SUPPLIERS: SeedSupplier[] = [
     ],
   },
   {
-    email: "food@supplya.test", owner: "Tarek Mansour", name: "Delta Fresh Foods", slug: "delta-fresh-foods", tagline: "Frozen vegetables, fruit pulps and private-label food",
+    email: "food@rafid.test", owner: "Tarek Mansour", name: "Delta Fresh Foods", slug: "delta-fresh-foods", tagline: "Frozen vegetables, fruit pulps and private-label food",
     cat: "food-beverage", type: "MANUFACTURER", gov: "Beheira", city: "Wadi El Natrun", year: 2009, employees: "201-500", plan: "GROWTH", verified: true, daysAgo: 300,
     desc: "IQF frozen vegetable and fruit processor located next to our contract farms in Beheira. We pack frozen molokhia, okra, peas, strawberries and mango pulp for retailers, food service and private-label brands.",
     caps: ["IQF tunnel freezing, 12 t/hour", "Aseptic fruit pulp line", "Retail and catering pack formats", "Private-label artwork and packing", "Cold store 4,000 pallets"],
@@ -116,7 +118,7 @@ const SUPPLIERS: SeedSupplier[] = [
     ],
   },
   {
-    email: "packaging@supplya.test", owner: "Yasmine Hegazy", name: "Obour Corrugated Packaging", slug: "obour-corrugated-packaging", tagline: "Corrugated cartons and printed boxes",
+    email: "packaging@rafid.test", owner: "Yasmine Hegazy", name: "Obour Corrugated Packaging", slug: "obour-corrugated-packaging", tagline: "Corrugated cartons and printed boxes",
     cat: "packaging-printing", type: "MANUFACTURER", gov: "Qalyubia", city: "El Obour City", year: 2012, employees: "51-200", plan: "GROWTH", verified: true, daysAgo: 250,
     desc: "Corrugated board and carton manufacturer serving food, appliance and e-commerce brands across Greater Cairo. 2.5 m corrugator, flexo folder-gluers and die-cutters with up to 4-colour printing.",
     caps: ["3-ply, 5-ply and 7-ply board", "4-colour flexo printing", "Rotary and flatbed die-cutting", "Structural design and sampling within 48 h"],
@@ -128,7 +130,7 @@ const SUPPLIERS: SeedSupplier[] = [
     ],
   },
   {
-    email: "chem@supplya.test", owner: "Ahmed Rashwan", name: "Borg Arab Chemical Co.", slug: "borg-arab-chemical-co", tagline: "Industrial coatings, adhesives and specialty chemicals",
+    email: "chem@rafid.test", owner: "Ahmed Rashwan", name: "Borg Arab Chemical Co.", slug: "borg-arab-chemical-co", tagline: "Industrial coatings, adhesives and specialty chemicals",
     cat: "chemicals-petrochemicals", type: "MANUFACTURER", gov: "Alexandria", city: "Borg El Arab", year: 2001, employees: "51-200", plan: "GROWTH", verified: true, daysAgo: 230,
     desc: "Formulator and manufacturer of industrial paints, protective coatings, PVA and hot-melt adhesives, and construction chemicals. Our R&D lab develops custom formulations for OEMs and contractors.",
     caps: ["Paint and coating batches up to 10 t", "Adhesive formulation and toll blending", "Colour matching laboratory", "Drum, IBC and bulk filling"],
@@ -140,7 +142,7 @@ const SUPPLIERS: SeedSupplier[] = [
     ],
   },
   {
-    email: "furniture@supplya.test", owner: "Mahmoud El-Sayed", name: "Damietta Craft Furniture", slug: "damietta-craft-furniture", tagline: "Solid-wood and contract furniture from Damietta",
+    email: "furniture@rafid.test", owner: "Mahmoud El-Sayed", name: "Damietta Craft Furniture", slug: "damietta-craft-furniture", tagline: "Solid-wood and contract furniture from Damietta",
     cat: "furniture-woodworking", type: "MANUFACTURER", gov: "Damietta", city: "New Damietta", year: 1994, employees: "51-200", plan: "FREE", verified: true, daysAgo: 210,
     desc: "Family-owned workshop group producing solid beech and oak furniture for homes, hotels and offices. We combine CNC panel processing with traditional Damietta carving and upholstery.",
     caps: ["CNC routing and panel processing", "Hand carving and veneering", "Upholstery workshop", "Hotel FF&E packages"],
@@ -152,7 +154,7 @@ const SUPPLIERS: SeedSupplier[] = [
     ],
   },
   {
-    email: "electrical@supplya.test", owner: "Sherif Nabil", name: "Sadat City Cables & Wires", slug: "sadat-city-cables-wires", tagline: "Low-voltage power cables and building wires",
+    email: "electrical@rafid.test", owner: "Sherif Nabil", name: "Sadat City Cables & Wires", slug: "sadat-city-cables-wires", tagline: "Low-voltage power cables and building wires",
     cat: "electronics-electrical", type: "FACTORY", gov: "Monufia", city: "Sadat City", year: 2004, employees: "201-500", plan: "GROWTH", verified: true, featured: false, daysAgo: 190,
     desc: "Manufacturer of copper and aluminium building wires, low-voltage power cables and flexible cords conforming to IEC and Egyptian standards.",
     caps: ["Copper rod drawing and stranding", "XLPE and PVC insulation lines", "Armoured cable production", "Type-tested to IEC 60502-1"],
@@ -164,7 +166,7 @@ const SUPPLIERS: SeedSupplier[] = [
     ],
   },
   {
-    email: "auto@supplya.test", owner: "Ramy Gaber", name: "October Auto Components", slug: "october-auto-components", tagline: "Filters, brake parts and rubber components",
+    email: "auto@rafid.test", owner: "Ramy Gaber", name: "October Auto Components", slug: "october-auto-components", tagline: "Filters, brake parts and rubber components",
     cat: "automotive-spare-parts", type: "MANUFACTURER", gov: "Giza", city: "6th of October City", year: 2010, employees: "51-200", plan: "FREE", verified: false, daysAgo: 160,
     desc: "Producer of oil, air and fuel filters plus rubber mounts and bushings for passenger cars, light trucks and buses. OEM-equivalent specifications and private-label packaging for distributors.",
     caps: ["Filter element pleating and assembly", "Rubber compression moulding", "Private-label packaging", "Cross-reference engineering"],
@@ -175,7 +177,7 @@ const SUPPLIERS: SeedSupplier[] = [
     ],
   },
   {
-    email: "pharma@supplya.test", owner: "Dr. Nadia Fouad", name: "Badr Medical Supplies", slug: "badr-medical-supplies", tagline: "Sterile disposables and medical consumables",
+    email: "pharma@rafid.test", owner: "Dr. Nadia Fouad", name: "Badr Medical Supplies", slug: "badr-medical-supplies", tagline: "Sterile disposables and medical consumables",
     cat: "pharma-medical", type: "MANUFACTURER", gov: "Cairo", city: "Badr City", year: 2015, employees: "51-200", plan: "GROWTH", verified: true, daysAgo: 140,
     desc: "Clean-room manufacturer of sterile single-use medical devices including syringes, IV sets and blood collection tubes, supplying hospitals, distributors and tenders.",
     caps: ["ISO 8 clean-room moulding and assembly", "EO sterilisation", "Blister and pouch packing", "Tender documentation support"],
@@ -186,7 +188,7 @@ const SUPPLIERS: SeedSupplier[] = [
     ],
   },
   {
-    email: "machinery@supplya.test", owner: "Omar Lotfy", name: "Ramadan Precision Machining", slug: "ramadan-precision-machining", tagline: "CNC machining, tooling and spare parts",
+    email: "machinery@rafid.test", owner: "Omar Lotfy", name: "Ramadan Precision Machining", slug: "ramadan-precision-machining", tagline: "CNC machining, tooling and spare parts",
     cat: "industrial-machinery", type: "SERVICES", gov: "Sharqia", city: "10th of Ramadan City", year: 2011, employees: "11-50", plan: "PREMIUM", verified: true, featured: true, daysAgo: 120,
     desc: "Precision CNC machining shop producing spare parts, jigs, fixtures and moulds for local factories. 5-axis milling, CNC turning, wire EDM and CMM inspection under one roof.",
     caps: ["5-axis CNC milling", "CNC turning up to Ø 600 mm", "Wire and sinker EDM", "CMM inspection reports", "Reverse engineering of worn parts"],
@@ -198,7 +200,7 @@ const SUPPLIERS: SeedSupplier[] = [
     ],
   },
   {
-    email: "agri@supplya.test", owner: "Waleed Hamdy", name: "Upper Egypt Agro Equipment", slug: "upper-egypt-agro-equipment", tagline: "Irrigation systems and post-harvest machinery",
+    email: "agri@rafid.test", owner: "Waleed Hamdy", name: "Upper Egypt Agro Equipment", slug: "upper-egypt-agro-equipment", tagline: "Irrigation systems and post-harvest machinery",
     cat: "agri-food-processing-equipment", type: "EQUIPMENT", gov: "Minya", city: "New Minya", year: 2008, employees: "11-50", plan: "FREE", verified: false, daysAgo: 100,
     desc: "Manufacturer and installer of drip-irrigation systems, centre pivots and post-harvest equipment such as washers, graders and sorting tables for farms and packhouses.",
     caps: ["Drip irrigation design and installation", "Fabrication of washers and graders", "After-sales maintenance across Upper Egypt"],
@@ -209,7 +211,7 @@ const SUPPLIERS: SeedSupplier[] = [
     ],
   },
   {
-    email: "paper@supplya.test", owner: "Hany Morsi", name: "Qena Paper Converting", slug: "qena-paper-converting", tagline: "Kraft paper, paper bags and tissue converting",
+    email: "paper@rafid.test", owner: "Hany Morsi", name: "Qena Paper Converting", slug: "qena-paper-converting", tagline: "Kraft paper, paper bags and tissue converting",
     cat: "paper-products", type: "MANUFACTURER", gov: "Qena", city: "Qena", year: 2003, employees: "51-200", plan: "FREE", verified: true, daysAgo: 80,
     desc: "Converter of kraft and bagasse-based paper into paper bags, sacks and tissue products for retail, bakery and industrial customers.",
     caps: ["Flexo-printed paper bags", "Multi-wall sack production", "Tissue roll converting"],
@@ -220,7 +222,7 @@ const SUPPLIERS: SeedSupplier[] = [
     ],
   },
   {
-    email: "raw@supplya.test", owner: "Adel Shawky", name: "Red Sea Minerals Trading", slug: "red-sea-minerals-trading", tagline: "Feldspar, kaolin, silica sand and talc",
+    email: "raw@rafid.test", owner: "Adel Shawky", name: "Red Sea Minerals Trading", slug: "red-sea-minerals-trading", tagline: "Feldspar, kaolin, silica sand and talc",
     cat: "raw-materials", type: "RAW_MATERIALS", gov: "Red Sea", city: "Safaga", year: 2007, employees: "51-200", plan: "GROWTH", verified: true, daysAgo: 60,
     desc: "Miner, processor and exporter of industrial minerals for ceramics, glass, paint and plastics industries. Crushing, washing, magnetic separation and micronising plants near Safaga port.",
     caps: ["Micronising to 325 mesh", "Magnetic separation", "Bulk and big-bag packing", "Export via Safaga port"],
@@ -232,7 +234,7 @@ const SUPPLIERS: SeedSupplier[] = [
     ],
   },
   {
-    email: "free@supplya.test", owner: "Ibrahim Zaki", name: "Sinai Stone & Marble", slug: "sinai-stone-marble", tagline: "Galala marble and granite slabs and tiles",
+    email: "free@rafid.test", owner: "Ibrahim Zaki", name: "Sinai Stone & Marble", slug: "sinai-stone-marble", tagline: "Galala marble and granite slabs and tiles",
     cat: "construction-materials", type: "FACTORY", gov: "Cairo", city: "Shaq El Thoban", year: 1999, employees: "51-200", plan: "FREE", verified: false, daysAgo: 40,
     desc: "Quarrying, cutting and polishing of Egyptian marble and granite, including Galala, Sunny and Triesta marble and Red Aswan granite, in Cairo's Shaq El Thoban marble cluster.",
     caps: ["Gang saws and block cutters", "Polishing and honing lines", "Waterjet cutting for medallions", "Cut-to-size projects"],
@@ -243,7 +245,7 @@ const SUPPLIERS: SeedSupplier[] = [
     ],
   },
   {
-    email: "pending@supplya.test", owner: "Laila Samir", name: "Delta Weave Textiles", slug: "delta-weave-textiles", tagline: "Knitted fabrics and sportswear manufacturing",
+    email: "pending@rafid.test", owner: "Laila Samir", name: "Delta Weave Textiles", slug: "delta-weave-textiles", tagline: "Knitted fabrics and sportswear manufacturing",
     cat: "textiles-garments", type: "MANUFACTURER", gov: "Dakahlia", city: "Mansoura", year: 2018, employees: "11-50", plan: "FREE", status: "PENDING", daysAgo: 2,
     desc: "Circular knitting and cut-and-sew facility producing jersey, interlock and fleece fabrics plus sportswear and uniforms for local brands.",
     caps: ["Circular knitting machines", "Cut-and-sew lines", "Sublimation printing"],
@@ -260,11 +262,12 @@ const SUPPLIERS: SeedSupplier[] = [
 //   SEED_DEMO_PASSWORD                      -> password for the sample buyer/supplier accounts (random if unset)
 //   --if-empty                              -> do nothing when the database already has data
 const hosted = !!process.env.SEED_ADMIN_PASSWORD;
-const ADMIN_EMAIL = hosted ? (process.env.SEED_ADMIN_EMAIL || "admin@supplya.test").toLowerCase() : "admin@supplya.test";
+const ADMIN_EMAIL = hosted ? (process.env.SEED_ADMIN_EMAIL || "admin@rafid.test").toLowerCase() : "admin@rafid.test";
 const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD || "Admin#2026";
 const randomPw = () => randomBytes(24).toString("base64url");
 const BUYER_PASSWORD = hosted ? process.env.SEED_DEMO_PASSWORD || randomPw() : "Buyer#2026";
 const SUPPLIER_PASSWORD = hosted ? process.env.SEED_DEMO_PASSWORD || randomPw() : "Supplier#2026";
+const EXPERT_PASSWORD = hosted ? process.env.SEED_DEMO_PASSWORD || randomPw() : "Expert#2026";
 
 async function main() {
   if (process.argv.includes("--if-empty") && (await db.category.count()) > 0) {
@@ -272,9 +275,13 @@ async function main() {
     return;
   }
   if (hosted && ADMIN_PASSWORD.length < 12) throw new Error("SEED_ADMIN_PASSWORD must be at least 12 characters");
-  console.log("Seeding Supplya…");
+  console.log("Seeding Rafid…");
   // Clean in dependency order so the seed is re-runnable.
   await db.auditLog.deleteMany();
+  await db.expertMessage.deleteMany();
+  await db.expertRequest.deleteMany();
+  await db.expert.deleteMany();
+  await db.supplierSection.deleteMany();
   await db.dailyStat.deleteMany();
   await db.inquiryMessage.deleteMany();
   await db.inquiry.deleteMany();
@@ -309,8 +316,8 @@ async function main() {
   ]);
 
   const admin = await db.user.create({ data: { email: ADMIN_EMAIL, name: "Supplya Admin", passwordHash: adminHash, role: "ADMIN", phone: "+20 2 0000 0000" } });
-  const buyer = await db.user.create({ data: { email: "buyer@supplya.test", name: "Nour Hassan", passwordHash: buyerHash, role: "BUYER", phone: "+20 100 000 0001", company: "Hassan Trading Co." } });
-  const buyer2 = await db.user.create({ data: { email: "buyer2@supplya.test", name: "Mostafa Ali", passwordHash: buyerHash, role: "BUYER", phone: "+20 100 000 0002", company: "Cairo Retail Group" } });
+  const buyer = await db.user.create({ data: { email: "buyer@rafid.test", name: "Nour Hassan", passwordHash: buyerHash, role: "BUYER", phone: "+20 100 000 0001", company: "Hassan Trading Co." } });
+  const buyer2 = await db.user.create({ data: { email: "buyer2@rafid.test", name: "Mostafa Ali", passwordHash: buyerHash, role: "BUYER", phone: "+20 100 000 0002", company: "Cairo Retail Group" } });
 
   const supplierIds = new Map<string, string>();
   const listingIds: string[] = [];
@@ -325,7 +332,7 @@ async function main() {
       data: {
         slug: s.slug, ownerId: owner.id, name: s.name, tagline: s.tagline, description: s.desc, industryId: cats.get(s.cat)!, supplierType: s.type,
         governorate: s.gov, city: s.city, yearEstablished: s.year, employees: s.employees, capabilities: s.caps.join("\n"), productsSummary: s.products.join("\n"),
-        certifications: s.certs, exportMarkets: s.markets, moq: s.moq?.[0], moqUnit: s.moq?.[1], phone: "+20 2 2000 0000", email: s.email.replace("@supplya.test", "@example.com"),
+        certifications: s.certs, exportMarkets: s.markets, moq: s.moq?.[0], moqUnit: s.moq?.[1], phone: "+20 2 2000 0000", email: s.email.replace("@rafid.test", "@example.com"),
         website: `https://www.example.com/${s.slug}`, status, verified: !!s.verified, verifiedAt: s.verified ? created : null,
         featured: !!s.featured, featuredUntil: s.featured ? new Date(now + 90 * day) : null, createdAt: created, profileViews: 0,
       },
@@ -420,12 +427,40 @@ async function main() {
     data: { buyerId: buyer.id, supplierId: demoId, subject: "Sample request for 28 mm closures", supplierUnread: false, buyerUnread: true, createdAt: new Date(now - 4 * day) },
   });
   await db.inquiryMessage.create({ data: { inquiryId: inquiry.id, senderId: buyer.id, body: "Hello, could you send 200 samples of the 28 mm PCO closure in blue? We are testing them on our filling line.", createdAt: new Date(now - 4 * day) } });
-  const supplierOwner = await db.user.findUniqueOrThrow({ where: { email: "supplier@supplya.test" } });
+  const supplierOwner = await db.user.findUniqueOrThrow({ where: { email: "supplier@rafid.test" } });
   await db.inquiryMessage.create({ data: { inquiryId: inquiry.id, senderId: supplierOwner.id, body: "Of course. Samples will be ready on Sunday; please share a delivery address in 10th of Ramadan or Cairo.", createdAt: new Date(now - 3 * day) } });
 
   // Pending upgrade request for the admin to process.
   const freeSupplier = supplierIds.get("sinai-stone-marble")!;
   await db.subscription.update({ where: { supplierId: freeSupplier }, data: { requestedPlanId: plans.get("GROWTH"), requestedCycle: "MONTHLY", requestedAt: new Date(now - day) } });
+
+  // Bilingual names, supplier customization and sample experts.
+  await applyUpgrade(db, await bcrypt.hash(EXPERT_PASSWORD, 11));
+
+  // Sample expert help requests: one waiting for admin routing, one accepted with messages.
+  const hany = await db.expert.findFirst({ where: { owner: { email: "expert@rafid.test" } }, include: { owner: true } });
+  await db.expertRequest.create({
+    data: {
+      reference: "EXP-2611-G7H8J9", requesterId: buyer.id, area: "EXPORT", title: "First export order to Saudi Arabia — what do we need?",
+      description: "We distribute household plastics and want to export our own brand to Saudi retailers. We need help with SASO/SABER registration, labelling and a realistic landed-cost price list.",
+      businessName: "Hassan Trading Co.", requesterType: "BUYER", companySize: "11-50", budget: "EGP 30,000–50,000", urgency: "NORMAL", preferredLanguage: "ar",
+      contactName: buyer.name, contactEmail: buyer.email, contactPhone: buyer.phone!, status: "NEW", expertUnread: false, createdAt: new Date(now - 2 * day),
+    },
+  });
+  if (hany) {
+    const req = await db.expertRequest.create({
+      data: {
+        reference: "EXP-2611-K2L3M4", requesterId: supplierOwner.id, expertId: hany.id, area: "OPERATIONS", title: "Scrap rate on crate line above 6%",
+        description: "Our 1,200-tonne crate line runs at 6–7% scrap, mostly short shots and warpage after colour changes. We want it under 2% before peak season in March.",
+        businessName: "Nile Polymer Industries", requesterType: "SUPPLIER", companySize: "200+", budget: "Open to a day-rate proposal", urgency: "URGENT", preferredLanguage: "en",
+        contactName: supplierOwner.name, contactEmail: supplierOwner.email, contactPhone: "+20 100 555 0000", status: "ACCEPTED", acceptedAt: new Date(now - 3 * day),
+        requesterUnread: true, expertUnread: false, createdAt: new Date(now - 4 * day),
+      },
+    });
+    await db.expertMessage.create({ data: { requestId: req.id, senderId: hany.ownerId, body: "Thanks for the details. I can visit on Sunday for a one-day line assessment (process window, dryer and mould temperatures, colour-change procedure), then send a 4-week plan.", createdAt: new Date(now - 3 * day) } });
+    await db.expertMessage.create({ data: { requestId: req.id, senderId: supplierOwner.id, body: "Sunday works. Please send your day rate and what you need from our side before the visit.", createdAt: new Date(now - 2 * day) } });
+    await db.expertMessage.create({ data: { requestId: req.id, senderId: hany.ownerId, body: "Day rate is EGP 7,500. Please prepare last month's scrap log by defect type and the process sheets for the two crate moulds.", createdAt: new Date(now - 1 * day) } });
+  }
 
   await db.auditLog.create({ data: { actorId: admin.id, action: "seed", entity: "system", entityId: "seed", detail: "Database seeded" } });
 

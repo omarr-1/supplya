@@ -1,8 +1,8 @@
-# Supplya — The Industrial Marketplace for Egypt
+# Rafid (رافد) — The Industrial Marketplace for Egypt
 
-Supplya is a supplier-discovery and lead-generation platform. It connects buyers with Egyptian manufacturers, factories, wholesalers and industrial service providers. Buyers search, compare and send requests for quotation (RFQs), and suppliers reply. The two sides negotiate directly.
+Rafid is a supplier-discovery and lead-generation platform. It connects buyers with Egyptian manufacturers, factories, wholesalers and industrial service providers. Buyers search, compare and send requests for quotation (RFQs), and suppliers reply. The two sides negotiate directly.
 
-Supplya is **not** a sourcing agency, a payment intermediary or a logistics company, and it takes **no commission**. Revenue comes from flat supplier subscriptions, featured and sponsored placement, premium profiles and industry-wide RFQ leads.
+Rafid is **not** a sourcing agency, a payment intermediary or a logistics company, and it takes **no commission**. Revenue comes from flat supplier subscriptions, featured and sponsored placement, premium profiles and industry-wide RFQ leads.
 
 ## Stack
 
@@ -47,13 +47,48 @@ All demo accounts are created by [`prisma/seed.ts`](prisma/seed.ts), and their c
 
 | Role | Email | Notes |
 | --- | --- | --- |
-| Admin | `admin@supplya.test` | Full admin panel |
-| Buyer | `buyer@supplya.test` | Has an RFQ with a quote, saved suppliers and a message thread |
-| Supplier | `supplier@supplya.test` | Nile Polymer Industries: Premium, verified and featured, with analytics history |
-| Supplier | `pending@supplya.test` | Delta Weave Textiles: awaiting admin approval |
-| Supplier | `free@supplya.test` | Sinai Stone & Marble: Free plan, with a pending upgrade request |
+| Admin | `admin@rafid.test` | Full admin panel |
+| Buyer | `buyer@rafid.test` | Has an RFQ with a quote, saved suppliers and a message thread |
+| Supplier | `supplier@rafid.test` | Nile Polymer Industries: Premium, verified and featured, with analytics history |
+| Supplier | `pending@rafid.test` | Delta Weave Textiles: awaiting admin approval |
+| Supplier | `free@rafid.test` | Sinai Stone & Marble: Free plan, with a pending upgrade request |
+| Expert | `expert@rafid.test` | Eng. Hany Abdelaziz: approved and verified, with an accepted help request |
 
 Seed data includes 16 categories, 3 plans, 16 fictional suppliers across 13 governorates, 30+ listings, sample RFQs, quotes and inquiries.
+
+## Languages (English / العربية)
+
+- Every page is available in English and Arabic. The language switch in the header stores a `lang` cookie for a year; `?lang=ar` or `?lang=en` on any URL does the same, which suits shared links and the sitemap's alternates.
+- Arabic switches the page to `dir="rtl"` with IBM Plex Sans Arabic. Layouts use logical CSS properties, so spacing and alignment mirror automatically.
+- UI strings live in `src/i18n/en.ts` and `src/i18n/ar.ts`. The `Dict` type makes a missing Arabic key a TypeScript error. Validation and server-action messages are translation codes (for example `err.min|30`), rendered in the viewer's language.
+- Content can be bilingual too. Suppliers, listings, categories, plans, profile sections and experts have optional Arabic fields (`nameAr`, `descriptionAr`, and so on), and Arabic visitors see them when they are filled in.
+
+## Brand and palette
+
+Rafid (رافد, "tributary") uses **charcoal and emerald**: charcoal ink `#16181B` for text and dark bands, emerald `#0A8F62` as the single accent for actions and highlights, and cool greys for surfaces. Type is IBM Plex Sans, IBM Plex Sans Arabic and IBM Plex Mono. Tokens are in `tailwind.config.ts`.
+
+## Supplier customization
+
+From **Company profile** in the supplier dashboard, a supplier can set:
+
+- a brand colour, which drives the accents and the main button on their public profile, with the text colour picked for contrast
+- Arabic name, tagline and description
+- social links (LinkedIn, Facebook, Instagram, YouTube) and WhatsApp
+- working hours, shown with an "open now" badge in Cairo time
+- custom profile sections (history, quality policy, clients and so on), which can be reordered
+- the order of their listings, with any of them pinned to the top
+
+## Hire an Expert
+
+A service for struggling or growing businesses to get help from vetted consultants (operations, quality, marketing, export readiness, finance, digital, HR, supply chain, compliance, strategy).
+
+- **Experts** register as a fourth role (`EXPERT`). Admins approve, reject, suspend and verify them. Approved experts get a public profile at `/experts/[slug]` and appear in the directory at `/experts`, with filters for area, governorate, language, verified and free consultation.
+- **Buyers and suppliers** can request help in two ways:
+  - **Directly:** from an expert's profile.
+  - **General request:** at `/experts/request`. It waits in **Admin → Help requests** until an admin assigns a matching expert.
+- **Workflow:** NEW → the expert accepts (ACCEPTED, messaging opens) or declines → COMPLETED, or the requester cancels. If an expert declines an admin-assigned request, it goes back to the routing queue.
+- **Privacy:** a request is visible only to its requester, the assigned expert and admins.
+- **Payment:** none happens on Rafid; fees are agreed directly with the expert.
 
 ## Project layout
 
@@ -71,7 +106,8 @@ src/
     subscriptions.ts     plan entitlements (what each plan unlocks)
     uploads.ts           file validation & storage
     analytics.ts         profile/listing view counters (daily)
-    supplier-profile.ts  shared profile update logic (supplier + admin)
+    supplier-profile.ts  shared profile update logic (supplier + admin), working hours
+  i18n/                  en.ts / ar.ts dictionaries, core translator + formatters, server/client helpers
     audit.ts             admin audit log
   app/
     actions/             server actions by module: auth, buyer, rfq, supplier, admin
@@ -80,7 +116,9 @@ src/
     products/            listing search + listing pages
     categories/          industries
     rfq/new/             RFQ form
-    account/             buyer dashboard
+    account/             buyer dashboard (incl. expert-help)
+    experts/             expert directory, profiles, help-request form
+    expert/              expert dashboard
     supplier/            supplier dashboard
     admin/               admin dashboard
     pricing/, about/     marketing pages
@@ -133,7 +171,7 @@ Search already switches to case-insensitive `mode` on Postgres (`ci()` in `lib/q
 
 The app is deployed to Hostinger Node.js hosting; the target is recorded in `.hostinger/site.json`.
 
-- **Database:** Hostinger MySQL. `npm run build` (`scripts/build.mjs`) detects a `mysql://` `DATABASE_URL`, derives `prisma/schema.mysql.prisma`, applies it with `prisma db push` (non-destructive), seeds an empty database when `SEED_IF_EMPTY=1`, then runs `next build`.
+- **Database:** Hostinger MySQL. `npm run build` (`scripts/build.mjs`) detects a `mysql://` `DATABASE_URL`, derives `prisma/schema.mysql.prisma` and applies it with `prisma db push`, which is non-destructive. It seeds an empty database when `SEED_IF_EMPTY=1`, then runs `prisma/upgrade.ts` (fills new Arabic and customization fields that are empty, and adds sample experts if there are none), and finally runs `next build`.
 - **Environment** (set in hPanel or through the API): `AUTH_SECRET`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_DEMO_NOTICE`, `UPLOAD_DIR` (outside the app folder, so uploads survive redeploys), `MAX_UPLOAD_MB`, `SEED_IF_EMPTY`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` and `SEED_DEMO_PASSWORD`, plus the `DB_*` and `DATABASE_URL` variables that Hostinger manages.
 - **Hosted logins:** the hosted seed does **not** use the demo passwords in this README. The generated admin and demo passwords are stored locally in `.hostinger/credentials.local.json`, which git ignores.
 - **Live site:** https://seashell-oyster-381625.hostingersite.com. It auto-deploys on every push to the `v2` branch of `omarr-1/supplya` (app type `next`, Node 22, build script `build`). The `main` branch still holds the previous version and no longer deploys.

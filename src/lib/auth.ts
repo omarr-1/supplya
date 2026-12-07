@@ -41,6 +41,7 @@ export const getCurrentUser = cache(async () => {
     select: {
       id: true, email: true, name: true, role: true, status: true, phone: true, company: true,
       supplier: { select: { id: true, slug: true, name: true, status: true } },
+      expert: { select: { id: true, slug: true, name: true, status: true } },
     },
   });
   if (!user || user.status !== "ACTIVE") return null;
@@ -55,7 +56,7 @@ export async function requireUser(next?: string) {
   return user;
 }
 
-export async function requireRole(role: "BUYER" | "SUPPLIER" | "ADMIN", next?: string) {
+export async function requireRole(role: "BUYER" | "SUPPLIER" | "EXPERT" | "ADMIN", next?: string) {
   const user = await requireUser(next);
   if (user.role !== role) redirect("/forbidden");
   return user;
@@ -72,8 +73,28 @@ export async function requireSupplier() {
   return { user, supplier };
 }
 
+/** For experts: the user plus their expert record. */
+export async function requireExpert() {
+  const user = await requireRole("EXPERT", "/expert");
+  const expert = await db.expert.findUnique({ where: { ownerId: user.id } });
+  if (!expert) redirect("/forbidden");
+  return { user, expert };
+}
+
+/** Buyers and suppliers can ask experts for help. */
+export async function requireRequester(next?: string) {
+  const user = await requireUser(next);
+  if (user.role !== "BUYER" && user.role !== "SUPPLIER") redirect("/forbidden");
+  return user;
+}
+
 export function dashboardPath(role: string) {
-  return role === "ADMIN" ? "/admin" : role === "SUPPLIER" ? "/supplier" : "/account";
+  return role === "ADMIN" ? "/admin" : role === "SUPPLIER" ? "/supplier" : role === "EXPERT" ? "/expert" : "/account";
+}
+
+/** Where a requester tracks their expert help requests. */
+export function expertRequestsPath(role: string) {
+  return role === "SUPPLIER" ? "/supplier/expert-help" : "/account/expert-help";
 }
 
 /** Only allow same-site relative redirects. */

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getI18n } from "@/i18n/server";
 
 type Option = { value: string; label: string };
 
@@ -6,10 +7,11 @@ type Option = { value: string; label: string };
  * Server-rendered GET filter form: works without JavaScript and keeps every
  * filter in the URL so results are shareable and crawlable.
  */
-export function FilterPanel({ action, values, groups, keepQuery = true }: {
+export async function FilterPanel({ action, values, groups, keepQuery = true }: {
   action: string; values: Record<string, string | undefined>; keepQuery?: boolean;
   groups: { name: string; label: string; options: Option[]; kind?: "select" | "check" }[];
 }) {
+  const { t } = await getI18n();
   const active = groups.some((g) => values[g.name]);
   return (
     <form action={action} method="get" className="space-y-5">
@@ -18,31 +20,32 @@ export function FilterPanel({ action, values, groups, keepQuery = true }: {
       {groups.map((g) =>
         g.kind === "check" ? (
           <label key={g.name} className="flex items-center gap-2 text-sm">
-            <input type="checkbox" name={g.name} value={g.options[0].value} defaultChecked={values[g.name] === g.options[0].value} className="h-4 w-4 accent-ink-900" />
+            <input type="checkbox" name={g.name} value={g.options[0].value} defaultChecked={values[g.name] === g.options[0].value} className="check" />
             {g.options[0].label}
           </label>
         ) : (
           <div key={g.name}>
             <label htmlFor={`flt-${g.name}`} className="label">{g.label}</label>
             <select id={`flt-${g.name}`} name={g.name} defaultValue={values[g.name] ?? ""} className="input">
-              <option value="">Any</option>
+              <option value="">{t("c.any")}</option>
               {g.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
           </div>
         ),
       )}
       <div className="flex gap-2">
-        <button type="submit" className="btn-dark btn-sm flex-1">Apply filters</button>
-        {active && <Link href={`${action}${values.q ? `?q=${encodeURIComponent(values.q)}` : ""}`} className="btn-outline btn-sm">Clear</Link>}
+        <button type="submit" className="btn-dark btn-sm flex-1">{t("c.applyFilters")}</button>
+        {active && <Link href={`${action}${values.q ? `?q=${encodeURIComponent(values.q)}` : ""}`} className="btn-outline btn-sm">{t("c.clear")}</Link>}
       </div>
     </form>
   );
 }
 
-export function SortLinks({ base, params, current, options }: { base: string; params: Record<string, string | undefined>; current?: string; options: Option[] }) {
+export async function SortLinks({ base, params, current, options }: { base: string; params: Record<string, string | undefined>; current?: string; options: Option[] }) {
+  const { t } = await getI18n();
   return (
-    <div className="flex items-center gap-1 text-sm">
-      <span className="mr-1 text-ink-500">Sort</span>
+    <div className="flex flex-wrap items-center gap-1 text-sm">
+      <span className="me-1 text-ink-500">{t("c.sort")}</span>
       {options.map((o) => {
         const p = new URLSearchParams();
         for (const [k, v] of Object.entries(params)) if (v && k !== "sort" && k !== "page") p.set(k, v);

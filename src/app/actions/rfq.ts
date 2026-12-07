@@ -21,8 +21,8 @@ const MAX_ATTACHMENTS = 5;
  */
 export async function createRfqAction(_: ActionState, fd: FormData): Promise<ActionState> {
   const user = await getCurrentUser();
-  if (!user) return { message: "Please sign in as a buyer to post an RFQ." };
-  if (user.role !== "BUYER") return { message: "Only buyer accounts can post RFQs." };
+  if (!user) return { message: "msg.signInRfq" };
+  if (user.role !== "BUYER") return { message: "msg.buyersOnlyRfq" };
   const values = formToObject(fd);
   const parsed = rfqSchema.safeParse(values);
   if (!parsed.success) return { errors: zodErrors(parsed.error), values };
@@ -30,12 +30,12 @@ export async function createRfqAction(_: ActionState, fd: FormData): Promise<Act
   const broadcast = values.broadcast === "on" || !d.targetSupplierId;
 
   const category = await db.category.findFirst({ where: { id: d.categoryId, active: true } });
-  if (!category) return { errors: { categoryId: "Choose a valid category" }, values };
+  if (!category) return { errors: { categoryId: "err.invalidChoice" }, values };
 
   let target: { id: string } | null = null;
   if (d.targetSupplierId) {
     target = await db.supplier.findFirst({ where: { id: d.targetSupplierId, ...publicSupplierWhere }, select: { id: true } });
-    if (!target) return { message: "The selected supplier is not available.", values };
+    if (!target) return { message: "msg.supplierUnavailable", values };
   }
   let listingId: string | undefined;
   if (d.listingId) {
@@ -44,7 +44,7 @@ export async function createRfqAction(_: ActionState, fd: FormData): Promise<Act
   }
 
   const files = fd.getAll("attachments").filter(isFile);
-  if (files.length > MAX_ATTACHMENTS) return { errors: { attachments: `Attach at most ${MAX_ATTACHMENTS} files` }, values };
+  if (files.length > MAX_ATTACHMENTS) return { errors: { attachments: `err.maxFiles|${MAX_ATTACHMENTS}` }, values };
   const saved: Awaited<ReturnType<typeof savePrivateFile>>[] = [];
   try {
     for (const f of files) saved.push(await savePrivateFile(f));
@@ -99,9 +99,9 @@ export async function respondRfqAction(_: ActionState, fd: FormData): Promise<Ac
   if (!parsed.success) return { errors: zodErrors(parsed.error), values };
   const rfqId = values.rfqId;
   const recipient = await db.rfqRecipient.findUnique({ where: { rfqId_supplierId: { rfqId, supplierId: supplier.id } }, include: { rfq: true } });
-  if (!recipient) return { message: "This RFQ was not sent to your company." };
-  if (recipient.rfq.status !== "OPEN") return { message: "This RFQ is no longer open." };
-  if (supplier.status !== "APPROVED") return { message: "Your profile must be approved before you can respond." };
+  if (!recipient) return { message: "msg.rfqNotYours" };
+  if (recipient.rfq.status !== "OPEN") return { message: "msg.rfqNotOpen" };
+  if (supplier.status !== "APPROVED") return { message: "msg.mustBeApproved" };
   const data = { message: parsed.data.message, unitPrice: parsed.data.unitPrice ?? null, leadTimeDays: parsed.data.leadTimeDays ?? null, validUntil: parsed.data.validUntil ?? null, readByBuyer: false };
   await db.rfqResponse.upsert({
     where: { rfqId_supplierId: { rfqId, supplierId: supplier.id } },
@@ -109,7 +109,7 @@ export async function respondRfqAction(_: ActionState, fd: FormData): Promise<Ac
     update: { ...data, createdAt: new Date() },
   });
   revalidatePath(`/supplier/rfqs/${rfqId}`);
-  return { ok: true, message: "Your quote was sent to the buyer." };
+  return { ok: true, message: "msg.quoteSent" };
 }
 
 export async function adminRemoveRfqAction(fd: FormData) {

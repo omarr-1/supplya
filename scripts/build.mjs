@@ -19,6 +19,7 @@ const run = (cmd) => {
 const TEXT_FIELDS = new Set([
   "description", "specs", "capabilities", "productsSummary", "certifications", "exportMarkets", "statusNote", "moderationNote",
   "address", "website", "body", "message", "notes", "features", "detail", "tagline",
+  "descriptionAr", "taglineAr", "bodyAr", "bio", "bioAr", "headline", "headlineAr", "featuresAr", "hours", "linkedinUrl", "facebookUrl", "instagramUrl", "youtubeUrl", "declineNote", "industries", "titleAr",
 ]);
 
 let schema = "prisma/schema.prisma";
@@ -41,5 +42,6 @@ run(`npx prisma generate --schema ${schema}`);
 if (isMysql && process.env.SKIP_DB_PUSH !== "1") {
   run(`npx prisma db push --schema ${schema} --skip-generate`);
   if (process.env.SEED_IF_EMPTY === "1") run(`npx tsx prisma/seed.ts --if-empty`);
+  run(`npx tsx prisma/upgrade.ts`);
 }
 run("npx next build");

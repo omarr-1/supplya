@@ -5,6 +5,7 @@ import type { Plan, Subscription } from "@prisma/client";
 export type Entitlements = {
   planCode: string;
   planName: string;
+  planNameAr: string;
   maxListings: number; // -1 = unlimited
   categoryLeads: boolean;
   analytics: boolean;
@@ -14,12 +15,12 @@ export type Entitlements = {
 };
 
 const FREE_FALLBACK: Entitlements = {
-  planCode: "FREE", planName: "Free", maxListings: 5, categoryLeads: false, analytics: false, gallery: false, searchBoost: 0, featuredEligible: false,
+  planCode: "FREE", planName: "Free", planNameAr: "المجانية", maxListings: 5, categoryLeads: false, analytics: false, gallery: false, searchBoost: 0, featuredEligible: false,
 };
 
 function fromPlan(p: Plan): Entitlements {
   return {
-    planCode: p.code, planName: p.name, maxListings: p.maxListings, categoryLeads: p.categoryLeads, analytics: p.analytics,
+    planCode: p.code, planName: p.name, planNameAr: p.nameAr ?? p.name, maxListings: p.maxListings, categoryLeads: p.categoryLeads, analytics: p.analytics,
     gallery: p.gallery, searchBoost: p.searchBoost, featuredEligible: p.featuredEligible,
   };
 }
@@ -52,11 +53,15 @@ export async function featuredEligibleSupplierIds() {
   return subs.map((s) => s.supplierId);
 }
 
-export function planFeatures(p: Plan): string[] {
-  try {
-    const v = JSON.parse(p.features);
-    return Array.isArray(v) ? v.map(String) : [];
-  } catch {
-    return [];
-  }
+export function planFeatures(p: Plan, locale: "en" | "ar" = "en"): string[] {
+  const parse = (s: string) => {
+    try {
+      const v = JSON.parse(s);
+      return Array.isArray(v) ? v.map(String) : [];
+    } catch {
+      return [];
+    }
+  };
+  const ar = locale === "ar" ? parse(p.featuresAr) : [];
+  return ar.length ? ar : parse(p.features);
 }

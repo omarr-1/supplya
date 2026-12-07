@@ -1,4 +1,4 @@
-// Supplya data model.
+// Rafid data model.
 // Enum-like fields are stored as strings (validated in src/lib/constants.ts) so the
 // schema runs unchanged on SQLite (dev) and PostgreSQL (production).
 
@@ -18,7 +18,7 @@ model User {
   name         String
   phone        String?
   company      String?
-  role         String   @default("BUYER") // BUYER | SUPPLIER | ADMIN
+  role         String   @default("BUYER") // BUYER | SUPPLIER | EXPERT | ADMIN
   status       String   @default("ACTIVE") // ACTIVE | SUSPENDED
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
@@ -30,6 +30,9 @@ model User {
   inquiries        Inquiry[]        @relation("BuyerInquiries")
   inquiryMessages  InquiryMessage[]
   auditLogs        AuditLog[]
+  expert           Expert?
+  expertRequests   ExpertRequest[]  @relation("ExpertRequester")
+  expertMessages   ExpertMessage[]
 
   @@index([role, status])
 }
@@ -38,7 +41,9 @@ model Category {
   id          String   @id @default(cuid())
   slug        String   @unique
   name        String
+  nameAr      String?
   description String?
+  descriptionAr String?
   icon        String   @default("factory")
   sortOrder   Int      @default(0)
   active      Boolean  @default(true)
@@ -55,8 +60,17 @@ model Supplier {
   ownerId         String    @unique
   owner           User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   name            String
+  nameAr          String?
   tagline         String?
+  taglineAr       String?
   description     String    @default("")
+  descriptionAr   String?
+  brandColor      String? // #rrggbb accent for the public profile
+  hours           String? // JSON { days: number[], open: "HH:MM", close: "HH:MM" }
+  linkedinUrl     String?
+  facebookUrl     String?
+  instagramUrl    String?
+  youtubeUrl      String?
   logoUrl         String?
   coverUrl        String?
   industryId      String
@@ -89,6 +103,7 @@ model Supplier {
 
   listings       Listing[]
   images         SupplierImage[]
+  sections       SupplierSection[]
   favorites      Favorite[]
   subscription   Subscription?
   rfqRecipients  RfqRecipient[]
@@ -101,6 +116,20 @@ model Supplier {
   @@index([status, governorate])
   @@index([status, verified])
   @@index([featured])
+}
+
+model SupplierSection {
+  id         String   @id @default(cuid())
+  supplierId String
+  supplier   Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  title      String
+  titleAr    String?
+  body       String
+  bodyAr     String?
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  @@index([supplierId, sortOrder])
 }
 
 model SupplierImage {
@@ -122,7 +151,9 @@ model Listing {
   category        Category @relation(fields: [categoryId], references: [id])
   type            String   @default("PRODUCT") // PRODUCT | SERVICE
   title           String
+  titleAr         String?
   description     String
+  descriptionAr   String?
   specs           String   @default("[]") // JSON: [{ "label": string, "value": string }]
   capabilities    String   @default("")
   priceOnRequest  Boolean  @default(true)
@@ -135,7 +166,9 @@ model Listing {
   leadTimeDays    Int?
   status          String   @default("PENDING") // DRAFT | PENDING | APPROVED | REJECTED
   moderationNote  String?
-  featured        Boolean  @default(false)
+  featured        Boolean  @default(false) // admin-set
+  pinned          Boolean  @default(false) // supplier pins to the top of its profile
+  profileOrder    Int      @default(0) // supplier-set order on its profile
   views           Int      @default(0)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
@@ -278,6 +311,7 @@ model Plan {
   id               String  @id @default(cuid())
   code             String  @unique // FREE | GROWTH | PREMIUM
   name             String
+  nameAr           String?
   priceMonthly     Int // EGP
   priceYearly      Int // EGP
   maxListings      Int // -1 = unlimited
@@ -287,6 +321,7 @@ model Plan {
   searchBoost      Int     @default(0)
   featuredEligible Boolean @default(false)
   features         String  @default("[]") // JSON string[] for display
+  featuresAr       String  @default("[]")
   sortOrder        Int     @default(0)
   active           Boolean @default(true)
 
@@ -333,4 +368,90 @@ model AuditLog {
   createdAt DateTime @default(now())
 
   @@index([entity, entityId])
+}
+
+// ---------- Hire an Expert ----------
+
+model Expert {
+  id               String    @id @default(cuid())
+  slug             String    @unique
+  ownerId          String    @unique
+  owner            User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name             String
+  headline         String
+  headlineAr       String?
+  bio              String    @default("")
+  bioAr            String?
+  avatarUrl        String?
+  specialties      String    @default("") // comma separated codes, see EXPERT_AREAS
+  industries       String    @default("")
+  languages        String    @default("en,ar")
+  governorate      String
+  city             String?
+  yearsExperience  Int?
+  rateType         String    @default("PROJECT") // HOURLY | DAILY | PROJECT
+  rateMin          Float?
+  rateMax          Float?
+  freeConsultation Boolean   @default(false)
+  linkedinUrl      String?
+  website          String?
+  phone            String?
+  email            String?
+  status           String    @default("PENDING") // PENDING | APPROVED | REJECTED | SUSPENDED
+  statusNote       String?
+  verified         Boolean   @default(false)
+  verifiedAt       DateTime?
+  profileViews     Int       @default(0)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  requests ExpertRequest[]
+
+  @@index([status, governorate])
+}
+
+model ExpertRequest {
+  id                String    @id @default(cuid())
+  reference         String    @unique
+  requesterId       String
+  requester         User      @relation("ExpertRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  expertId          String?
+  expert            Expert?   @relation(fields: [expertId], references: [id], onDelete: SetNull)
+  area              String // EXPERT_AREAS code
+  title             String
+  description       String
+  businessName      String
+  requesterType     String // BUYER | SUPPLIER
+  companySize       String?
+  budget            String?
+  urgency           String    @default("NORMAL") // LOW | NORMAL | URGENT
+  preferredLanguage String    @default("en")
+  contactName       String
+  contactEmail      String
+  contactPhone      String
+  status            String    @default("NEW") // NEW | ACCEPTED | DECLINED | COMPLETED | CANCELLED
+  routedAt          DateTime? // set when an admin assigns a general request
+  acceptedAt        DateTime?
+  closedAt          DateTime?
+  declineNote       String?
+  requesterUnread   Boolean   @default(false)
+  expertUnread      Boolean   @default(true)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  messages ExpertMessage[]
+
+  @@index([requesterId, createdAt])
+  @@index([expertId, status])
+  @@index([status, expertId])
+}
+
+model ExpertMessage {
+  id        String        @id @default(cuid())
+  requestId String
+  request   ExpertRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  senderId  String
+  sender    User          @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  body      String
+  createdAt DateTime      @default(now())
 }
